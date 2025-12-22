@@ -19,6 +19,16 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "g_local.h"
 #include "m_player.h"
+#ifndef BUTTON_JAB
+#define BUTTON_JAB   (1 << 16)
+#endif
+#ifndef BUTTON_HEAVY
+#define BUTTON_HEAVY (1 << 17)
+#endif
+void BeatMod_DoJab(edict_t* ent);
+void BeatMod_DoHeavy(edict_t* ent);
+
+
 
 
 char *ClientTeam (edict_t *ent)
@@ -900,6 +910,170 @@ void Cmd_PlayerList_f(edict_t *ent)
 }
 
 
+
+void Cmd_SpawnDamageBoost_f(edict_t* ent)
+{
+	gitem_t* it = FindItemByClassname("item_damageboost");
+	if (!it) {
+		gi.cprintf(ent, PRINT_HIGH, "item_damageboost not found in itemlist.\n");
+		return;
+	}
+
+	edict_t* it_ent = G_Spawn();
+	it_ent->classname = it->classname;
+	SpawnItem(it_ent, it);
+
+	vec3_t forward, spawn_origin;
+	AngleVectors(ent->client->v_angle, forward, NULL, NULL);
+	VectorMA(ent->s.origin, 64, forward, spawn_origin);
+	VectorCopy(spawn_origin, it_ent->s.origin);
+
+	gi.linkentity(it_ent);
+
+	gi.cprintf(ent, PRINT_HIGH, "Spawned Damage Boost in front of you.\n");
+}
+
+void Cmd_SpawnStaminaBoost_f(edict_t* ent) {
+	gitem_t* it = FindItemByClassname("item_staminaboost");
+	if (!it) {
+		gi.cprintf(ent, PRINT_HIGH, "item_staminaboost not found.\n");
+		return;
+	}
+	edict_t* it_ent = G_Spawn();
+	it_ent->classname = it->classname;
+	SpawnItem(it_ent, it);
+
+	vec3_t f, o;
+	AngleVectors(ent->client->v_angle, f, NULL, NULL);
+	VectorMA(ent->s.origin, 64, f, o);
+	VectorCopy(o, it_ent->s.origin);
+	gi.linkentity(it_ent);
+
+	gi.cprintf(ent, PRINT_HIGH, "Spawned Stamina Boost.\n");
+}
+
+void Cmd_SpawnSpeedBoost_f(edict_t* ent) {
+	gitem_t* it = FindItemByClassname("item_speedboost");
+	if (!it) {
+		gi.cprintf(ent, PRINT_HIGH, "item_speedboost not found.\n");
+		return;
+	}
+	edict_t* it_ent = G_Spawn();
+	it_ent->classname = it->classname;
+	SpawnItem(it_ent, it);
+
+	vec3_t f, o;
+	AngleVectors(ent->client->v_angle, f, NULL, NULL);
+	VectorMA(ent->s.origin, 64, f, o);
+	VectorCopy(o, it_ent->s.origin);
+	gi.linkentity(it_ent);
+
+	gi.cprintf(ent, PRINT_HIGH, "Spawned Speed Boost.\n");
+}
+
+void Cmd_SpawnDefenseBoost_f(edict_t* ent) {
+	gitem_t* it = FindItemByClassname("item_defenseboost");
+	if (!it) {
+		gi.cprintf(ent, PRINT_HIGH, "item_defenseboost not found.\n");
+		return;
+	}
+	edict_t* it_ent = G_Spawn();
+	it_ent->classname = it->classname;
+	SpawnItem(it_ent, it);
+
+	vec3_t f, o;
+	AngleVectors(ent->client->v_angle, f, NULL, NULL);
+	VectorMA(ent->s.origin, 64, f, o);
+	VectorCopy(o, it_ent->s.origin);
+	gi.linkentity(it_ent);
+
+	gi.cprintf(ent, PRINT_HIGH, "Spawned Defense Boost.\n");
+}
+
+void Cmd_SpawnComboBoost_f(edict_t* ent) {
+	gitem_t* it = FindItemByClassname("item_comboboost");
+	if (!it) {
+		gi.cprintf(ent, PRINT_HIGH, "item_comboboost not found.\n");
+		return;
+	}
+	edict_t* it_ent = G_Spawn();
+	it_ent->classname = it->classname;
+	SpawnItem(it_ent, it);
+
+	vec3_t f, o;
+	AngleVectors(ent->client->v_angle, f, NULL, NULL);
+	VectorMA(ent->s.origin, 64, f, o);
+	VectorCopy(o, it_ent->s.origin);
+	gi.linkentity(it_ent);
+
+	gi.cprintf(ent, PRINT_HIGH, "Spawned Combo Boost.\n");
+}
+
+void Cmd_JabDown_f(edict_t* ent) {
+	if (!ent || !ent->client) return;
+	ent->client->latched_buttons |= BUTTON_JAB;
+}
+void Cmd_JabUp_f(edict_t* ent) {
+	if (!ent || !ent->client) return;
+	ent->client->latched_buttons &= ~BUTTON_JAB;
+}
+
+
+void Cmd_HeavyDown_f(edict_t* ent) {
+	if (!ent || !ent->client) return;
+	ent->client->latched_buttons |= BUTTON_HEAVY;
+}
+void Cmd_HeavyUp_f(edict_t* ent) {
+	if (!ent || !ent->client) return;
+	ent->client->latched_buttons &= ~BUTTON_HEAVY;
+}
+
+void Cmd_KickDown_f(edict_t* ent) { 
+	if (!ent || !ent->client) return; 
+	ent->client->latched_buttons |= BUTTON_KICK; 
+}
+
+void Cmd_KickUp_f(edict_t* ent) {
+	if (!ent || !ent->client) return; 
+	ent->client->latched_buttons &= ~BUTTON_KICK; 
+}
+
+
+
+// --- BeatMod Help overlay (server-side HUD layout) ---
+static void ShowBeatModHelp(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+
+
+	const char* layout =
+		"xv 32 yv 16 string \"BeatMod - How to Play\"\n"
+		"xv 32 yv 32 string \"Overview\"\n"
+		"xv 48 yv 42 string \"- Enemies are melee-only\"\n"
+		"xv 48 yv 52 string \"- Jab (+jab) and Heavy (+heavy) attacks\"\n"
+		"xv 48 yv 62 string \"- HUD combo; stamina regen at thresholds\"\n"
+		"xv 32 yv 80 string \"Binding Tip\"\n"
+		"xv 48 yv 90 string \"- Use 'cmd' prefix to fix latched buttons\"\n"
+		"xv 48 yv 100 string \"  bind H \\\"cmd help\\\"\"\n"
+		"xv 48 yv 110 string \"  bind MOUSE1 \\\"cmd +jab\\\"\"\n"
+		"xv 48 yv 120 string \"  bind MOUSE2 \\\"cmd +heavy\\\"\"\n"
+		"xv 32 yv 138 string \"Enemy Flavors\"\n"
+		"xv 48 yv 148 string \"- Infantry/Enforcer: Bleed (DoT) on melee\"\n"
+		"xv 48 yv 158 string \"- Gunner: Armor shred + heavy knockback\"\n"
+		"xv 48 yv 168 string \"- Third: (your effect here)\"\n"
+		"xv 32 yv 186 string \"Powerups\"\n"
+		"xv 48 yv 196 string \"- Damage / Defense / Speed / Stamina / Combo\"\n"
+		"xv 32 yv 214 string \"HUD / Combo\"\n"
+		"xv 48 yv 224 string \"- Combo rises on enemy damage\"\n"
+		"xv 48 yv 234 string \"- Thresholds grant stamina regen\"\n"
+		"xv 32 yv 252 string \"Press ESC or run 'help' again to close\"\n";
+
+	gi.WriteByte(svc_layout);
+	gi.WriteString(layout);
+	gi.unicast(ent, true);
+}
+
+
 /*
 =================
 ClientCommand
@@ -987,6 +1161,30 @@ void ClientCommand (edict_t *ent)
 		Cmd_Wave_f (ent);
 	else if (Q_stricmp(cmd, "playerlist") == 0)
 		Cmd_PlayerList_f(ent);
+	//my custom commands for mod:
+	else if (Q_stricmp(cmd, "spawn_damageboost") == 0)
+		Cmd_SpawnDamageBoost_f(ent);
+	else if (Q_stricmp(cmd, "spawn_staminaboost") == 0)
+		Cmd_SpawnStaminaBoost_f(ent);
+	else if (Q_stricmp(cmd, "spawn_speedboost") == 0)
+		Cmd_SpawnSpeedBoost_f(ent);
+	else if (Q_stricmp(cmd, "spawn_defenseboost") == 0)
+		Cmd_SpawnDefenseBoost_f(ent);
+	else if (Q_stricmp(cmd, "spawn_comboboost") == 0)
+		Cmd_SpawnComboBoost_f(ent);
+	else if (Q_stricmp(cmd, "+jab") == 0)
+		Cmd_JabDown_f(ent);
+	else if (Q_stricmp(cmd, "-jab") == 0)
+		Cmd_JabUp_f(ent);
+	else if (Q_stricmp(cmd, "+heavy") == 0)
+		Cmd_HeavyDown_f(ent);
+	else if (Q_stricmp(cmd, "-heavy") == 0)
+		Cmd_HeavyUp_f(ent);
+	else if (Q_stricmp(cmd, "+kick") == 0)  
+		Cmd_KickDown_f(ent);  
+	else if (Q_stricmp(cmd, "-kick") == 0)  
+		Cmd_KickUp_f(ent);
+
 	else	// anything that doesn't match a command will be a chat
 		Cmd_Say_f (ent, false, true);
 }

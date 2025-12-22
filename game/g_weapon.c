@@ -344,6 +344,11 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 
 void fire_blaster (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed, int effect, qboolean hyper)
 {
+	if (!BeatMod_CanAttack(self, self->client ? self->client->staminaCostBlaster : 0))
+		return;
+
+
+
 	edict_t	*bolt;
 	trace_t	tr;
 
@@ -372,7 +377,17 @@ void fire_blaster (edict_t *self, vec3_t start, vec3_t dir, int damage, int spee
 	bolt->touch = blaster_touch;
 	bolt->nextthink = level.time + 2;
 	bolt->think = G_FreeEdict;
+	if (self->client && self->client->damageBoostActive) {
+		damage = (int)(damage * 5.0f); 
+	}
+	//linking combo to blaster so things don't break!!! JUST IN CASE!
+	if (self->client && self->client->comboBoostActive) {
+		damage = (int)(damage * 1.20f); 
+	}
+
+
 	bolt->dmg = damage;
+
 	bolt->classname = "bolt";
 	if (hyper)
 		bolt->spawnflags = 1;

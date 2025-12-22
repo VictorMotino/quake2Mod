@@ -22,6 +22,22 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define Function(f) {#f, f}
 
+
+
+cvar_t* bm_combo_enabled;
+cvar_t* bm_combo_window;
+cvar_t* bm_combo_resetdelay;
+cvar_t* bm_combo_hud;
+cvar_t* bm_combo_rank_hud;
+cvar_t* bm_combo_cp1;
+cvar_t* bm_combo_cp2;
+cvar_t* bm_combo_cp3;
+cvar_t* bm_combo_stamina_reward;
+cvar_t* bm_combo_stack_reward;
+cvar_t* bm_combo_variety;
+cvar_t* bm_hud_hold_secs = NULL;
+
+
 mmove_t mmove_reloc;
 
 field_t fields[] = {
@@ -170,6 +186,32 @@ void InitGame (void)
 	sv_cheats = gi.cvar ("cheats", "0", CVAR_SERVERINFO|CVAR_LATCH);
 	gi.cvar ("gamename", GAMEVERSION , CVAR_SERVERINFO | CVAR_LATCH);
 	gi.cvar ("gamedate", __DATE__ , CVAR_SERVERINFO | CVAR_LATCH);
+	beatmod_pu_enabled = gi.cvar("beatmod_pu_enabled", "1", CVAR_ARCHIVE | CVAR_SERVERINFO);
+	beatmod_pu_count = gi.cvar("beatmod_pu_count", "8", CVAR_ARCHIVE);
+	beatmod_pu_respawn = gi.cvar("beatmod_pu_respawn", "20", CVAR_ARCHIVE);
+	beatmod_pu_scatter = gi.cvar("beatmod_pu_scatter", "128", CVAR_ARCHIVE);
+	beatmod_pu_anchor = gi.cvar("beatmod_pu_anchor", "mixed", CVAR_ARCHIVE);   
+	beatmod_pu_min_dist = gi.cvar("beatmod_pu_min_dist", "192", CVAR_ARCHIVE);     
+	beatmod_pu_allow_water = gi.cvar("beatmod_pu_allow_water", "0", CVAR_ARCHIVE);
+
+
+
+	
+	bm_combo_enabled = gi.cvar("bm_combo_enabled", "1", CVAR_SERVERINFO);
+	bm_combo_window = gi.cvar("bm_combo_window", "0.70", 0);
+	bm_combo_resetdelay = gi.cvar("bm_combo_resetdelay", "1.20", 0);
+
+	bm_combo_hud = gi.cvar("bm_combo_hud", "2", 0);   // 2 = show "X-Hits!" via layout string
+	bm_combo_rank_hud = gi.cvar("bm_combo_rank_hud", "1", 0); // show rank: C/B/A/S/SS
+
+	bm_combo_cp1 = gi.cvar("bm_combo_cp1", "5", 0);
+	bm_combo_cp2 = gi.cvar("bm_combo_cp2", "10", 0);
+	bm_combo_cp3 = gi.cvar("bm_combo_cp3", "20", 0);
+	bm_combo_stamina_reward = gi.cvar("bm_combo_stamina_reward", "10", 0);
+	bm_combo_stack_reward = gi.cvar("bm_combo_stack_reward", "1", 0);
+	bm_combo_variety = gi.cvar("bm_combo_variety", "0", 0);
+	bm_hud_hold_secs = gi.cvar("bm_hud_hold_secs", "0.30", CVAR_SERVERINFO | CVAR_ARCHIVE);
+
 
 	maxclients = gi.cvar ("maxclients", "4", CVAR_SERVERINFO | CVAR_LATCH);
 	maxspectators = gi.cvar ("maxspectators", "4", CVAR_SERVERINFO);

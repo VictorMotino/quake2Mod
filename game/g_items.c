@@ -334,6 +334,88 @@ qboolean Pickup_Pack (edict_t *ent, edict_t *other)
 	return true;
 }
 
+
+
+// Victor: Damage Boost Powerup
+
+qboolean Pickup_DamageBoost(edict_t* ent, edict_t* other)
+{
+	if (!other || !other->client)
+		return false;
+
+	// Activate Damage Boost
+	other->client->damageBoostActive = true;
+	other->client->damageBoostTime = level.time + 15.0f; // X amount seconds duration here-
+
+	// Feedback to player
+	gi.sound(other, CHAN_ITEM, gi.soundindex("misc/power2.wav"), 1, ATTN_NORM, 0);
+	gi.cprintf(other, PRINT_LOW, "POWERUP: Damage Boost (30s)\n");
+
+	// Respawn logic
+	if (!(ent->spawnflags & DROPPED_ITEM) && deathmatch->value)
+		SetRespawn(ent, ent->item->quantity);
+
+	// Inventory consistency
+	other->client->pers.inventory[ITEM_INDEX(ent->item)]++;
+
+	return true;
+}
+
+qboolean Pickup_StaminaBoost(edict_t* ent, edict_t* other)
+{
+	if (!other || !other->client) return false;
+	other->client->staminaBoostActive = true;
+	other->client->staminaBoostTime = level.time + 15.0f;
+	gi.sound(other, CHAN_ITEM, gi.soundindex("misc/power2.wav"), 1, ATTN_NORM, 0);
+	gi.cprintf(other, PRINT_LOW, "POWERUP: Unlimited Stamina (30s)\n");
+	if (!(ent->spawnflags & DROPPED_ITEM) && deathmatch->value)
+		SetRespawn(ent, ent->item->quantity);
+	other->client->pers.inventory[ITEM_INDEX(ent->item)]++;
+	return true;
+}
+
+qboolean Pickup_SpeedBoost(edict_t* ent, edict_t* other)
+{
+	if (!other || !other->client) return false;
+	other->client->speedBoostActive = true;
+	other->client->speedBoostTime = level.time + 15.0f;
+	gi.sound(other, CHAN_ITEM, gi.soundindex("misc/power2.wav"), 1, ATTN_NORM, 0);
+	gi.cprintf(other, PRINT_LOW, "POWERUP: Speed Boost (30s)\n");
+	if (!(ent->spawnflags & DROPPED_ITEM) && deathmatch->value)
+		SetRespawn(ent, ent->item->quantity);
+	other->client->pers.inventory[ITEM_INDEX(ent->item)]++;
+	return true;
+}
+
+
+qboolean Pickup_DefenseBoost(edict_t* ent, edict_t* other)
+{
+	if (!other || !other->client) return false;
+	other->client->defenseBoostActive = true;
+	other->client->defenseBoostTime = level.time + 15.0f;
+	gi.sound(other, CHAN_ITEM, gi.soundindex("misc/power2.wav"), 1, ATTN_NORM, 0);
+	gi.cprintf(other, PRINT_LOW, "POWERUP: Defense Boost (30s)\n");
+	if (!(ent->spawnflags & DROPPED_ITEM) && deathmatch->value)
+		SetRespawn(ent, ent->item->quantity);
+	other->client->pers.inventory[ITEM_INDEX(ent->item)]++;
+	return true;
+}
+
+qboolean Pickup_ComboBoost(edict_t* ent, edict_t* other)
+{
+	if (!other || !other->client) return false;
+	other->client->comboBoostActive = true;
+	other->client->comboBoostTime = level.time + 30.0f;
+	gi.sound(other, CHAN_ITEM, gi.soundindex("misc/power2.wav"), 1, ATTN_NORM, 0);
+	gi.cprintf(other, PRINT_LOW, "POWERUP: Combo Boost (30s)\n");
+	if (!(ent->spawnflags & DROPPED_ITEM) && deathmatch->value)
+		SetRespawn(ent, ent->item->quantity);
+	other->client->pers.inventory[ITEM_INDEX(ent->item)]++;
+	return true;
+}
+
+
+
 //======================================================================
 
 void Use_Quad (edict_t *ent, gitem_t *item)
@@ -1279,6 +1361,134 @@ gitem_t	itemlist[] =
 		0,
 /* precache */ "misc/power2.wav misc/power1.wav"
 	},
+
+
+	/*QUAKED item_damageboost (.3 .3 1) (-16 -16 -16) (16 16 16)
+	Beat-em-up mod: Temporarily increases outgoing damage.
+	*/
+{
+	"item_damageboost",                     
+	Pickup_DamageBoost,                    
+	NULL,                                  
+	Drop_General,                           
+	NULL,                                    
+	"misc/p_pkup.wav",                       
+	"models/items/ammo/pack/tris.md2",       
+	EF_ROTATE,                             
+	NULL,                                    
+	/* icon */       "i_powerscreen",
+	/* pickup */     "Damage Boost",
+	/* width */      0,
+	30,                                
+	NULL,                                 
+	IT_POWERUP | IT_STAY_COOP,             
+	0,                                      
+	NULL,                                  
+	0,                                       
+},
+
+
+/*QUAKED item_staminaboost (.3 .3 1) (-16 -16 -16) (16 16 16)
+Beat-em-up mod: Temporarily grants unlimited stamina.
+*/
+{
+	"item_staminaboost",
+	Pickup_StaminaBoost,
+	NULL,
+	Drop_General,
+	NULL,
+	"misc/p_pkup.wav",
+	"models/items/ammo/pack/tris.md2", EF_ROTATE,
+	NULL,
+	/* icon */ "i_invulnerability",
+	/* pickup */ "Stamina Boost",
+	0,
+	30,
+	NULL,
+	IT_POWERUP | IT_STAY_COOP,
+	0,
+	NULL,
+	0,
+	/* precache */ "misc/power2.wav"
+},
+
+
+/*QUAKED item_speedboost (.3 .3 1) (-16 -16 -16) (16 16 16)
+Beat-em-up mod: Temporarily increases movement speed.
+*/
+{
+	"item_speedboost",
+	Pickup_SpeedBoost,
+	NULL,
+	Drop_General,
+	NULL,
+	"misc/p_pkup.wav",
+	"models/items/ammo/pack/tris.md2", EF_ROTATE,
+	NULL,
+	/* icon */ "i_powerscreen",
+	/* pickup */ "Speed Boost",
+	0,
+	30,
+	NULL,
+	IT_POWERUP | IT_STAY_COOP,
+	0,
+	NULL,
+	0,
+	/* precache */ "misc/power2.wav"
+},
+
+
+/*QUAKED item_defenseboost (.3 .3 1) (-16 -16 -16) (16 16 16)
+Beat-em-up mod: Temporarily reduces incoming damage.
+*/
+{
+	"item_defenseboost",
+	Pickup_DefenseBoost,
+	NULL,
+	Drop_General,
+	NULL,
+	"misc/p_pkup.wav",
+	"models/items/ammo/pack/tris.md2", EF_ROTATE,
+	NULL,
+	/* icon */ "i_bodyarmor",
+	/* pickup */ "Defense Boost",
+	0,
+	30,
+	NULL,
+	IT_POWERUP | IT_STAY_COOP,
+	0,
+	NULL,
+	0,
+	/* precache */ "misc/power2.wav"
+},
+
+
+/*QUAKED item_comboboost (.3 .3 1) (-16 -16 -16) (16 16 16)
+Beat-em-up mod: Temporarily improves combo damage or chain length.
+*/
+{
+	"item_comboboost",
+	Pickup_ComboBoost,
+	NULL,
+	Drop_General,
+	NULL,
+	"misc/p_pkup.wav",
+	"models/items/ammo/pack/tris.md2", EF_ROTATE,
+	NULL,
+	/* icon */ "i_powershield",
+	/* pickup */ "Combo Boost",
+	0,
+	30,
+	NULL,
+	IT_POWERUP | IT_STAY_COOP,
+	0,
+	NULL,
+	0,
+	/* precache */ "misc/power2.wav"
+},
+
+
+
 
 
 	//

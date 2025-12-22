@@ -529,25 +529,82 @@ void infantry_smack (edict_t *self)
 		gi.sound (self, CHAN_WEAPON, sound_punch_hit, 1, ATTN_NORM, 0);
 }
 
-mframe_t infantry_frames_attack2 [] =
+
+static void InfantryShockwave(edict_t* self, edict_t* victim, float radius, int damage)
 {
-	ai_charge, 3, NULL,
-	ai_charge, 6, NULL,
-	ai_charge, 0, infantry_swing,
-	ai_charge, 8, NULL,
-	ai_charge, 5, NULL,
-	ai_charge, 8, infantry_smack,
-	ai_charge, 6, NULL,
-	ai_charge, 3, NULL,
+	T_RadiusDamage(victim, self, damage, NULL, radius, MOD_UNKNOWN);
+}
+
+
+static void infantry_power_bash(edict_t* self)
+{
+	if (!self || !self->enemy || !self->enemy->inuse || self->enemy->health <= 0) return;
+	if (!visible(self, self->enemy)) return;
+
+	const float range = 52.0f;
+	const float arcDot = 0.55f;  
+	const int   damage = 9 + (rand() % 3);   
+	const int   knock = 110;               
+
+	vec3_t forward, toTarget, start, end;
+	AngleVectors(self->s.angles, forward, NULL, NULL);
+	VectorSubtract(self->enemy->s.origin, self->s.origin, toTarget);
+	VectorNormalize(toTarget);
+	if (DotProduct(forward, toTarget) < arcDot) return;
+
+	VectorCopy(self->s.origin, start);
+	start[2] += self->viewheight * 0.4f;
+	VectorMA(start, range, forward, end);
+
+	trace_t tr = gi.trace(start, NULL, NULL, end, self, MASK_SHOT);
+	if (tr.fraction < 1.0f && tr.ent && tr.ent->inuse && tr.ent != self) {
+		edict_t* hit = tr.ent;
+
+		vec3_t kickDir; VectorCopy(forward, kickDir);
+		VectorScale(kickDir, (float)knock, kickDir);
+
+		T_Damage(hit, self, self, kickDir, tr.endpos, vec3_origin, damage, knock, 0, MOD_UNKNOWN);
+
+		InfantryShockwave(self, hit, 64.0f, 4);
+
+		gi.sound(self, CHAN_WEAPON, sound_punch_hit, 1, ATTN_NORM, 0);
+	}
+
+	self->monsterinfo.attack_finished = level.time + 0.7f;
+}
+
+
+static void infantry_lunge(edict_t* self)
+{
+	
+	M_walkmove(self, self->s.angles[YAW], 10.0f);
+	gi.sound(self, CHAN_BODY, sound_weapon_cock, 0.6f, ATTN_NORM, 0)
+}
+
+
+mframe_t infantry_frames_attack2[] =
+{
+	{ ai_charge, 3, infantry_lunge },
+	{ ai_charge, 3, NULL },
+	{ ai_charge, 6, NULL },
+	{ ai_charge, 0, infantry_swing },       
+	{ ai_charge, 8, NULL },
+	{ ai_charge, 5, NULL },
+	{ ai_charge, 8, infantry_power_bash }, 
+	{ ai_charge, 6, NULL },
+	{ ai_charge, 3, NULL },
 };
+
 mmove_t infantry_move_attack2 = {FRAME_attak201, FRAME_attak208, infantry_frames_attack2, infantry_run};
 
-void infantry_attack(edict_t *self)
+void infantry_attack(edict_t* self)
 {
-	if (range (self, self->enemy) == RANGE_MELEE)
-		self->monsterinfo.currentmove = &infantry_move_attack2;
-	else
-		self->monsterinfo.currentmove = &infantry_move_attack1;
+	
+	if (!self->enemy || !self->enemy->inuse || self->enemy->health <= 0)
+		return;
+
+
+	self->monsterinfo.currentmove = &infantry_move_attack2;
 }
 
 

@@ -20,6 +20,23 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "g_local.h"
 
+
+
+cvar_t* bm_combo_enabled;
+cvar_t* bm_combo_window;
+cvar_t* bm_combo_resetdelay;
+cvar_t* bm_combo_hud;
+cvar_t* bm_combo_rank_hud;
+cvar_t* bm_combo_cp1;
+cvar_t* bm_combo_cp2;
+cvar_t* bm_combo_cp3;
+cvar_t* bm_combo_stamina_reward;
+cvar_t* bm_combo_stack_reward;
+cvar_t* bm_combo_variety = NULL;
+
+
+
+
 game_locals_t	game;
 level_locals_t	level;
 game_import_t	gi;
@@ -70,6 +87,15 @@ cvar_t	*flood_persecond;
 cvar_t	*flood_waitdelay;
 
 cvar_t	*sv_maplist;
+cvar_t* beatmod_pu_enabled;
+cvar_t* beatmod_pu_count;
+cvar_t* beatmod_pu_respawn;  
+cvar_t* beatmod_pu_scatter;  
+cvar_t* beatmod_pu_anchor;
+cvar_t* beatmod_pu_min_dist;
+cvar_t* beatmod_pu_allow_water;
+cvar_t* beatmod_pu_allow_lava;
+extern void BeatMod_InitPowerupSpawns(void);
 
 void SpawnEntities (char *mapname, char *entities, char *spawnpoint);
 void ClientThink (edict_t *ent, usercmd_t *cmd);

@@ -1,4 +1,4 @@
-/*
+﻿/*
 Copyright (C) 1997-2001 Id Software, Inc.
 
 This program is free software; you can redistribute it and/or
@@ -459,6 +459,87 @@ static int blaster_flash [] = {MZ2_SOLDIER_BLASTER_1, MZ2_SOLDIER_BLASTER_2, MZ2
 static int shotgun_flash [] = {MZ2_SOLDIER_SHOTGUN_1, MZ2_SOLDIER_SHOTGUN_2, MZ2_SOLDIER_SHOTGUN_3, MZ2_SOLDIER_SHOTGUN_4, MZ2_SOLDIER_SHOTGUN_5, MZ2_SOLDIER_SHOTGUN_6, MZ2_SOLDIER_SHOTGUN_7, MZ2_SOLDIER_SHOTGUN_8};
 static int machinegun_flash [] = {MZ2_SOLDIER_MACHINEGUN_1, MZ2_SOLDIER_MACHINEGUN_2, MZ2_SOLDIER_MACHINEGUN_3, MZ2_SOLDIER_MACHINEGUN_4, MZ2_SOLDIER_MACHINEGUN_5, MZ2_SOLDIER_MACHINEGUN_6, MZ2_SOLDIER_MACHINEGUN_7, MZ2_SOLDIER_MACHINEGUN_8};
 
+
+static qboolean SoldierDoMeleeTrace(edict_t* self, float range, float arcDot, int damage, int knockback)
+{
+	if (!self) return false;
+	edict_t* t = self->enemy;
+	if (!t || !t->inuse || t->health <= 0) return false;
+
+	vec3_t forward, toTarget;
+	AngleVectors(self->s.angles, forward, NULL, NULL);
+	VectorSubtract(t->s.origin, self->s.origin, toTarget);
+	VectorNormalize(toTarget);
+	if (DotProduct(forward, toTarget) < arcDot)
+		return false;
+
+	vec3_t start, end;
+	VectorCopy(self->s.origin, start);
+	start[2] += self->viewheight * 0.4f;
+	VectorMA(start, range, forward, end);
+
+	trace_t tr = gi.trace(start, NULL, NULL, end, self, MASK_SHOT);
+	if (tr.fraction < 1.0f && tr.ent && tr.ent->inuse && tr.ent != self) {
+		edict_t* hit = tr.ent;
+
+		vec3_t kickDir; VectorCopy(forward, kickDir);
+		VectorScale(kickDir, (float)knockback, kickDir);
+
+		T_Damage(hit, self, self, kickDir, tr.endpos, vec3_origin,
+			damage, knockback, 0, MOD_UNKNOWN); 
+
+		
+		if (hit->client) {
+			hit->client->kick_angles[0] = -3.0f;
+		}
+
+		gi.sound(self, CHAN_WEAPON, gi.soundindex("infantry/melee2.wav"), 1, ATTN_NORM, 0);
+		return true;
+	}
+	return false;
+}
+
+
+static void soldier_swing(edict_t* self)
+{
+	gi.sound(self, CHAN_WEAPON, gi.soundindex("infantry/infatck2.wav"), 1, ATTN_NORM, 0);
+}
+
+static void soldier_smack(edict_t* self)
+{
+	if (!self || !self->enemy || !self->enemy->inuse || self->enemy->health <= 0)
+		return;
+	if (!visible(self, self->enemy))
+		return;
+
+
+	int skin = self->s.skinnum;
+	int baseDamage, knockback;
+	
+	const float range = 48.0f;
+	const float arcDot = 0.55f; 
+
+	if (skin <= 1) {       
+		baseDamage = 6 + (rand() % 5);   
+		knockback = 60;
+	}
+	else if (skin <= 3) {    
+		baseDamage = 10 + (rand() % 5); 
+		knockback = 90;
+	}
+	else {                  
+		baseDamage = 8 + (rand() % 5);  
+		knockback = 75;
+	}
+
+	SoldierDoMeleeTrace(self, range, arcDot, baseDamage, knockback);
+
+	
+	self->monsterinfo.attack_finished = level.time + 0.6f;
+}
+
+
+
 void soldier_fire (edict_t *self, int flash_number)
 {
 	vec3_t	start;
@@ -524,7 +605,7 @@ void soldier_fire (edict_t *self, int flash_number)
 }
 
 // ATTACK1 (blaster/shotgun)
-
+/*
 void soldier_fire1 (edict_t *self)
 {
 	soldier_fire (self, 0);
@@ -628,7 +709,7 @@ mframe_t soldier_frames_attack2 [] =
 	ai_charge, 0, NULL
 };
 mmove_t soldier_move_attack2 = {FRAME_attak201, FRAME_attak218, soldier_frames_attack2, soldier_run};
-
+*/
 // ATTACK3 (duck and shoot)
 
 void soldier_duck_down (edict_t *self)
@@ -677,7 +758,7 @@ mframe_t soldier_frames_attack3 [] =
 mmove_t soldier_move_attack3 = {FRAME_attak301, FRAME_attak309, soldier_frames_attack3, soldier_run};
 
 // ATTACK4 (machinegun)
-
+/*
 void soldier_fire4 (edict_t *self)
 {
 	soldier_fire (self, 3);
@@ -699,7 +780,7 @@ mframe_t soldier_frames_attack4 [] =
 	ai_charge, 0, NULL
 };
 mmove_t soldier_move_attack4 = {FRAME_attak401, FRAME_attak406, soldier_frames_attack4, soldier_run};
-
+*/
 #if 0
 // ATTACK5 (prone)
 
@@ -769,19 +850,35 @@ mframe_t soldier_frames_attack6 [] =
 };
 mmove_t soldier_move_attack6 = {FRAME_runs01, FRAME_runs14, soldier_frames_attack6, soldier_run};
 
-void soldier_attack(edict_t *self)
+
+
+mframe_t soldier_frames_attack_melee[] = {
+	{ ai_charge, 0, NULL },
+	{ ai_charge, 0, soldier_swing },
+	{ ai_charge, 0, soldier_smack }, 
+	{ ai_charge, 0, NULL },
+	{ ai_charge, 0, NULL }
+};
+
+mmove_t soldier_move_attack_melee = { FRAME_attak101, FRAME_attak101 + 4, soldier_frames_attack_melee, soldier_run };
+
+
+
+
+void soldier_attack(edict_t* self)
 {
-	if (self->s.skinnum < 4)
-	{
-		if (random() < 0.5)
-			self->monsterinfo.currentmove = &soldier_move_attack1;
-		else
-			self->monsterinfo.currentmove = &soldier_move_attack2;
+	
+	if (!self->enemy || !self->enemy->inuse || self->enemy->health <= 0)
+		return;
+
+	
+	if (range(self, self->enemy) == RANGE_MELEE) {
+		self->monsterinfo.currentmove = &soldier_move_attack_melee;
+		return;
 	}
-	else
-	{
-		self->monsterinfo.currentmove = &soldier_move_attack4;
-	}
+
+
+	self->monsterinfo.currentmove = &soldier_move_run;
 }
 
 
@@ -796,11 +893,6 @@ void soldier_sight(edict_t *self, edict_t *other)
 	else
 		gi.sound (self, CHAN_VOICE, sound_sight2, 1, ATTN_NORM, 0);
 
-	if ((skill->value > 0) && (range(self, self->enemy) >= RANGE_MID))
-	{
-		if (random() > 0.5)
-			self->monsterinfo.currentmove = &soldier_move_attack6;
-	}
 }
 
 //

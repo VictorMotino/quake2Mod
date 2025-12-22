@@ -1937,6 +1937,26 @@ static void CreditsFunc( void *unused )
 	M_Menu_Credits_f();
 }
 
+
+
+static menuaction_s s_help_action;
+
+
+void M_Help_MenuInit(void);
+
+
+static void HelpFunc(void* unused)
+{
+	(void)unused;
+	S_StartLocalSound("misc/menu1.wav");
+	Com_Printf("Help selected\n");
+	M_Help_MenuInit();
+}
+
+
+
+
+
 void Game_MenuInit( void )
 {
 	static const char *difficulty_names[] =
@@ -1994,6 +2014,16 @@ void Game_MenuInit( void )
 	s_credits_action.generic.name	= "credits";
 	s_credits_action.generic.callback = CreditsFunc;
 
+
+	s_help_action.generic.type = MTYPE_ACTION;
+	s_help_action.generic.flags = QMF_LEFT_JUSTIFY;
+	s_help_action.generic.x = 0;
+	s_help_action.generic.y = 70;
+	s_help_action.generic.name = "how to play";
+	s_help_action.generic.callback = HelpFunc;
+
+
+
 	Menu_AddItem( &s_game_menu, ( void * ) &s_easy_game_action );
 	Menu_AddItem( &s_game_menu, ( void * ) &s_medium_game_action );
 	Menu_AddItem( &s_game_menu, ( void * ) &s_hard_game_action );
@@ -2002,6 +2032,7 @@ void Game_MenuInit( void )
 	Menu_AddItem( &s_game_menu, ( void * ) &s_save_game_action );
 	Menu_AddItem( &s_game_menu, ( void * ) &s_blankline );
 	Menu_AddItem( &s_game_menu, ( void * ) &s_credits_action );
+	Menu_AddItem( &s_game_menu, ( void * ) &s_help_action);
 
 	Menu_Center( &s_game_menu );
 }
@@ -2043,29 +2074,113 @@ static menuaction_s		s_loadgame_actions[MAX_SAVEGAMES];
 char		m_savestrings[MAX_SAVEGAMES][32];
 qboolean	m_savevalid[MAX_SAVEGAMES];
 
-void Create_Savestrings (void)
-{
-	int		i;
-	FILE	*f;
-	char	name[MAX_OSPATH];
 
-	for (i=0 ; i<MAX_SAVEGAMES ; i++)
+
+static const char* g_modHelpText =
+"BeatMod Controls: "
+"Q Left Jab, E Right Jab, R Heavy, R in air Slam, F Kick. "
+"Combos increase stamina regeneration. "
+"Powerups: Damage, Defense, Speed, Stamina, Combo.";
+
+
+
+static int WrapHelpIntoSaveStrings(char saves[][32], int maxSlots, const char* text)
+{
+	int count = 0;
+	const char* p = text;
+
+	while (*p && count < maxSlots) {
+		int lastSpace = -1;
+		int cap = (int)sizeof(saves[0]) - 1; 
+		char line[32];
+
+		
+		int i;
+		for (i = 0; i < cap; ++i) {
+			char c = p[i];
+			if (!c) break;         
+			if (c == '\n') break;  
+			if (c == ' ') lastSpace = i;
+		}
+
+		int take = i;
+		
+		if (take == cap && lastSpace >= 0) take = lastSpace;
+
+		
+		for (int j = 0; j < take; ++j) line[j] = p[j];
+		line[take] = '\0';
+
+		
+		p += take;
+		if (*p == '\n') p++;
+		while (*p == ' ') p++;
+
+		
+		strncpy(saves[count], line, sizeof(saves[count]));
+		saves[count][sizeof(saves[count]) - 1] = '\0';
+		count++;
+	}
+
+	return count;
+}
+
+
+
+
+void Create_Savestrings(void)
+{
+	int i;
+	FILE* f;
+	char name[MAX_OSPATH];
+
+	for (i = 0; i < MAX_SAVEGAMES; i++)
 	{
-		Com_sprintf (name, sizeof(name), "%s/save/save%i/server.ssv", FS_Gamedir(), i);
-		f = fopen (name, "rb");
+		Com_sprintf(name, sizeof(name), "%s/save/save%i/server.ssv", FS_Gamedir(), i);
+		f = fopen(name, "rb");
 		if (!f)
 		{
-			strcpy (m_savestrings[i], "<EMPTY>");
+			strcpy(m_savestrings[i], "<EMPTY>");
 			m_savevalid[i] = false;
 		}
 		else
 		{
-			FS_Read (m_savestrings[i], sizeof(m_savestrings[i]), f);
-			fclose (f);
+			FS_Read(m_savestrings[i], sizeof(m_savestrings[i]), f);
+			fclose(f);
 			m_savevalid[i] = true;
 		}
 	}
+
+	int emptyIdx[MAX_SAVEGAMES];
+	int emptyCount = 0;
+	for (i = 0; i < MAX_SAVEGAMES; i++) {
+		if (!m_savevalid[i]) {
+			emptyIdx[emptyCount++] = i;
+		}
+	}
+
+
+	if (emptyCount > 0) {
+		char wrapped[MAX_SAVEGAMES][32];
+		int lines = WrapHelpIntoSaveStrings(wrapped, emptyCount, g_modHelpText);
+
+		for (int j = 0; j < emptyCount; j++) {
+			int slot = emptyIdx[j];
+			if (j < lines) {
+				strncpy(m_savestrings[slot], wrapped[j], sizeof(m_savestrings[slot]));
+				m_savestrings[slot][sizeof(m_savestrings[slot]) - 1] = '\0';
+			}
+			else {
+			
+				strcpy(m_savestrings[slot], "<EMPTY>");
+			}
+		
+			m_savevalid[slot] = false;
+		}
+	}
 }
+
+
 
 void LoadGameCallback( void *self )
 {
@@ -2139,12 +2254,19 @@ SAVEGAME MENU
 static menuframework_s	s_savegame_menu;
 static menuaction_s		s_savegame_actions[MAX_SAVEGAMES];
 
-void SaveGameCallback( void *self )
+static void SaveGameCallback(void* self)
 {
-	menuaction_s *a = ( menuaction_s * ) self;
+	menuaction_s* a = (menuaction_s*)self;
+	int slot = a->generic.localdata[0];
 
-	Cbuf_AddText (va("save save%i\n", a->generic.localdata[0] ));
-	M_ForceMenuOff ();
+	
+	if (!m_savevalid[slot]) {
+		return;
+	}
+
+
+	Cbuf_AddText(va("save save%i\n", slot));
+	M_ForceMenuOff();
 }
 
 void SaveGame_MenuDraw( void )
@@ -2154,7 +2276,9 @@ void SaveGame_MenuDraw( void )
 	Menu_Draw( &s_savegame_menu );
 }
 
-void SaveGame_MenuInit( void )
+
+
+void SaveGame_MenuInit(void)
 {
 	int i;
 
@@ -2162,44 +2286,52 @@ void SaveGame_MenuInit( void )
 	s_savegame_menu.y = viddef.height / 2 - 58;
 	s_savegame_menu.nitems = 0;
 
+	
 	Create_Savestrings();
 
-	// don't include the autosave slot
-	for ( i = 0; i < MAX_SAVEGAMES-1; i++ )
+	for (i = 0; i < MAX_SAVEGAMES; i++)
 	{
-		s_savegame_actions[i].generic.name = m_savestrings[i+1];
-		s_savegame_actions[i].generic.localdata[0] = i+1;
+	
+		s_savegame_actions[i].generic.name = m_savestrings[i];
 		s_savegame_actions[i].generic.flags = QMF_LEFT_JUSTIFY;
+		s_savegame_actions[i].generic.localdata[0] = i;
 		s_savegame_actions[i].generic.callback = SaveGameCallback;
 
+		if (!m_savevalid[i]) {
+#ifdef QMF_GRAYED
+			s_savegame_actions[i].generic.flags |= QMF_GRAYED;
+#endif
+		}
+
 		s_savegame_actions[i].generic.x = 0;
-		s_savegame_actions[i].generic.y = ( i ) * 10;
+		s_savegame_actions[i].generic.y = (i) * 10;
+		if (i > 0) s_savegame_actions[i].generic.y += 10;
 
 		s_savegame_actions[i].generic.type = MTYPE_ACTION;
 
-		Menu_AddItem( &s_savegame_menu, &s_savegame_actions[i] );
+		Menu_AddItem(&s_savegame_menu, &s_savegame_actions[i]);
 	}
 }
 
-const char *SaveGame_MenuKey( int key )
+
+const char* SaveGame_MenuKey(int key)
 {
-	if ( key == K_ENTER || key == K_ESCAPE )
+	if (key == K_ENTER || key == K_ESCAPE)
 	{
-		s_loadgame_menu.cursor = s_savegame_menu.cursor - 1;
-		if ( s_loadgame_menu.cursor < 0 )
-			s_loadgame_menu.cursor = 0;
+		
+		if (s_savegame_menu.cursor < 0)
+			s_savegame_menu.cursor = 0;
 	}
-	return Default_MenuKey( &s_savegame_menu, key );
+	return Default_MenuKey(&s_savegame_menu, key);
 }
 
-void M_Menu_SaveGame_f (void)
-{
-	if (!Com_ServerState())
-		return;		// not playing a game
 
-	SaveGame_MenuInit();
-	M_PushMenu( SaveGame_MenuDraw, SaveGame_MenuKey );
-	Create_Savestrings ();
+
+
+void M_Menu_SaveGame_f(void)
+{
+
+	M_Help_MenuInit();
 }
 
 
@@ -2738,6 +2870,145 @@ void M_Menu_StartServer_f (void)
 	StartServer_MenuInit();
 	M_PushMenu( StartServer_MenuDraw, StartServer_MenuKey );
 }
+
+
+// ===== HELP / HOW TO PLAY (all in menu.c) =====
+
+static menuframework_s s_help_menu;
+static menuseparator_s s_help_title;
+static menuaction_s    s_help_block;
+static menuaction_s    s_help_back;
+
+static int help_scroll = 0;
+
+// TODO: replace placeholders with your final feature list
+static const char* help_lines[] = {
+	"BeatMod - How to Play",
+	"",
+	"Overview",
+	"  • Enemies attack with melee only.",
+	"  • Jab (+jab) and Heavy (+heavy) attacks.",
+	"  • HUD combo counter; stamina regen at combo thresholds.",
+	"  • Temporary powerups: Damage, Defense, Speed, Stamina, Combo.",
+	"",
+	"Binding Tip (important)",
+	"  • Use 'cmd' prefix in binds to fix latched buttons.",
+	"  • Example: bind MOUSE1 \"cmd +jab\"",
+	"            bind MOUSE2 \"cmd +heavy\"",
+	"",
+	"Enemy Flavors",
+	"  • Infantry/Enforcer: melee hit applies BLEED (damage-over-time).",
+	"  • Gunner: melee hit shreds ARMOR and adds heavy knockback.",
+	"  • [Third]: <describe your effect here>",
+	"",
+	"HUD / Combo",
+	"  • Combo increases as you damage enemies.",
+	"  • Reaching thresholds grants stamina regeneration rewards.",
+	"",
+	"Powerups",
+	"  • Damage  : <desc>",
+	"  • Defense : <desc>",
+	"  • Speed   : <desc>",
+	"  • Stamina : <desc>",
+	"  • Combo   : <desc>",
+	"",
+	"Version: vX.Y.Z | Repo: <your URL>",
+	NULL
+};
+
+static void Help_DrawBlock(void* self)
+{
+	(void)self;
+	int x = s_help_menu.x + 48;
+	int y = s_help_menu.y + 64;
+	int i = help_scroll;
+	const int line_h = 10;
+
+	
+	Menu_DrawString(s_help_menu.x + 48, s_help_menu.y + 40, "HELP / HOW TO PLAY");
+
+	
+	for (; help_lines[i] != NULL && y < (viddef.height - 40); ++i) {
+		Menu_DrawString(x, y, help_lines[i]);
+		y += line_h;
+	}
+
+	
+	Menu_DrawString(s_help_menu.x + 48, viddef.height - 24, "ESC: Back   UP/DOWN: Scroll");
+}
+
+static void Help_MenuDraw(void)
+{
+	
+	Menu_Draw(&s_help_menu);
+}
+
+static const char* Help_MenuKey(int key)
+{
+	switch (key) {
+	case K_ESCAPE:
+		M_PopMenu();
+		return "misc/menu3.wav"; 
+	case K_UPARROW:
+	case K_KP_UPARROW:
+		if (help_scroll > 0) help_scroll--;
+		return "misc/menu2.wav"; 
+	case K_DOWNARROW:
+	case K_KP_DOWNARROW:
+		if (help_lines[help_scroll + 1] != NULL) help_scroll++;
+		return "misc/menu2.wav";
+	default:
+		return NULL;
+	}
+}
+
+static void Help_Back(void* self)
+{
+	(void)self;
+	M_PopMenu();
+}
+
+void M_Help_MenuInit(void)
+{
+	memset(&s_help_menu, 0, sizeof(s_help_menu));
+	help_scroll = 0;
+
+	
+	s_help_menu.x = viddef.width / 2 - 160;
+	s_help_menu.y = viddef.height / 2 - 100;
+	s_help_menu.nitems = 0;
+
+	
+	memset(&s_help_title, 0, sizeof(s_help_title));
+	s_help_title.generic.type = MTYPE_SEPARATOR;
+	s_help_title.generic.name = "How to Play";
+	s_help_title.generic.x = 0;
+	s_help_title.generic.y = 10;
+	Menu_AddItem(&s_help_menu, &s_help_title);
+
+
+	memset(&s_help_block, 0, sizeof(s_help_block));
+	s_help_block.generic.type = MTYPE_ACTION;     
+	s_help_block.generic.flags = QMF_LEFT_JUSTIFY;
+	s_help_block.generic.name = "";
+	s_help_block.generic.x = 0;
+	s_help_block.generic.y = 20;
+	s_help_block.generic.ownerdraw = Help_DrawBlock;
+	Menu_AddItem(&s_help_menu, &s_help_block);
+
+	memset(&s_help_back, 0, sizeof(s_help_back));
+	s_help_back.generic.type = MTYPE_ACTION;
+	s_help_back.generic.flags = QMF_LEFT_JUSTIFY;
+	s_help_back.generic.name = "Back";
+	s_help_back.generic.x = 0;
+	s_help_back.generic.y = 160;
+	s_help_back.generic.callback = Help_Back;
+	Menu_AddItem(&s_help_menu, &s_help_back);
+
+	M_PushMenu(Help_MenuDraw, Help_MenuKey);
+}
+
+
 
 /*
 =============================================================================

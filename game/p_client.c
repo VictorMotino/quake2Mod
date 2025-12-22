@@ -102,6 +102,33 @@ static void SP_CreateCoopSpots (edict_t *self)
 }
 
 
+
+
+
+void BeatMod_ComboInitClient(gclient_t* cl) {
+	if (!cl) return;
+	cl->comboCount = 0;
+	cl->comboExpireTime = 0.0f;
+	cl->lastComboHitTime = 0.0f;
+	cl->lastComboAttack = BM_ATTACK_NONE;     
+	cl->comboWindowSec = bm_combo_window ? bm_combo_window->value : 4.0f; 
+	cl->hudMode = HUD_STAMINA;
+	cl->hudHoldUntil = 0.0f;
+	cl->lastComboShown = -1;
+
+
+}
+
+
+void BeatMod_ComboClear(gclient_t* cl) {
+	if (!cl) return;
+	cl->comboCount = 0;
+	cl->comboExpireTime = 0.0f;
+	cl->lastComboHitTime = 0.0f;
+	cl->lastComboAttack = BM_ATTACK_NONE;        
+}
+
+
 /*QUAKED info_player_start (1 0 0) (-16 -16 -24) (16 16 32)
 The normal starting point for a level.
 */
@@ -977,15 +1004,25 @@ void CopyToBodyQue (edict_t *ent)
 }
 
 
-void respawn (edict_t *self)
+
+void respawn(edict_t* self)
 {
 	if (deathmatch->value || coop->value)
 	{
 		// spectator's don't leave bodies
 		if (self->movetype != MOVETYPE_NOCLIP)
-			CopyToBodyQue (self);
+			CopyToBodyQue(self);
+
+	
 		self->svflags &= ~SVF_NOCLIENT;
-		PutClientInServer (self);
+
+		
+
+		if (self && self->client)
+			BeatMod_ComboClear(self->client);
+
+	
+		PutClientInServer(self);
 
 		// add a teleportation effect
 		self->s.event = EV_PLAYER_TELEPORT;
@@ -999,8 +1036,11 @@ void respawn (edict_t *self)
 		return;
 	}
 
-	// restart the entire server
-	gi.AddCommandString ("menu_loadgame\n");
+	if (self && self->client)
+		BeatMod_ComboClear(self->client);
+
+	gi.AddCommandString("menu_loadgame\n");
+
 }
 
 /* 
@@ -1055,6 +1095,11 @@ void spectator_respawn (edict_t *ent)
 			return;
 		}
 	}
+
+
+	if (ent && ent->client)
+		BeatMod_ComboClear(ent->client);
+
 
 	// clear score on respawn
 	ent->client->pers.score = ent->client->resp.score = 0;
@@ -1253,6 +1298,7 @@ void PutClientInServer (edict_t *ent)
 	// force the current weapon up
 	client->newweapon = client->pers.weapon;
 	ChangeWeapon (ent);
+	BeatMod_ComboInitClient(ent->client);
 }
 
 /*
@@ -1271,6 +1317,34 @@ void ClientBeginDeathmatch (edict_t *ent)
 
 	// locate ent at a spawn point
 	PutClientInServer (ent);
+
+
+	ent->client->maxStamina = 100;
+	ent->client->stamina = ent->client->maxStamina;
+	ent->client->staminaCostBlaster = 10;
+	ent->client->staminaRegenPerSec = 15.0f;
+	ent->client->comboCount = 0;
+	ent->client->comboExpireTime = 0.0f;
+	ent->client->comboWindowSec = BM_CV(bm_combo_window, ent->client->comboWindowSec);
+	ent->client->meleeDamage = 1;
+	ent->client->meleeKnockback = 75;
+	ent->client->meleeRange = 72.0f;
+	ent->client->staminaCostMelee = 15;
+	ent->client->nextMeleeTime = 0.0f;
+	ent->client->damageBoostMult = 24.0f;
+	ent->client->nextJabTime = 0.0f;
+	ent->client->nextHeavyTime = 0.0f;
+	ent->client->nextKickTime = 0.0f;
+	ent->client->nextSlamTime = 0.0f;
+	ent->client->staminaMaxStacks = 10;
+	ent->client->staminaStacks = ent->client->staminaMaxStacks;
+	ent->client->stackRegenIntervalSec = 1.2f;
+	ent->client->stackRegenAccumSec = 0.0f;
+	ent->client->staminaLockedOut = false;
+	ent->client->lastStaminaStacksShown = -1;
+
+
+
 
 	// send effect
 	gi.WriteByte (svc_muzzleflash);
@@ -1315,6 +1389,36 @@ void ClientBegin (edict_t *ent)
 		// with deltaangles
 		for (i=0 ; i<3 ; i++)
 			ent->client->ps.pmove.delta_angles[i] = ANGLE2SHORT(ent->client->ps.viewangles[i]);
+		//mirroring the defaults right up there.
+		ent->client->maxStamina = 100;
+		ent->client->stamina = ent->client->maxStamina;
+		ent->client->staminaCostBlaster = 10;
+		ent->client->staminaRegenPerSec = 15.0f;
+		ent->client->comboCount = 0;
+		ent->client->comboExpireTime = 0.0f;
+		ent->client->comboWindowSec = BM_CV(bm_combo_window, ent->client->comboWindowSec);
+		ent->client->meleeDamage = 1;
+		ent->client->meleeKnockback = 75;
+		ent->client->meleeRange = 72.0f;
+		ent->client->staminaCostMelee = 15;
+		ent->client->damageBoostActive = false; ent->client->damageBoostTime = 0.0f;
+		ent->client->staminaBoostActive = false; ent->client->staminaBoostTime = 0.0f;
+		ent->client->speedBoostActive = false; ent->client->speedBoostTime = 0.0f;
+		ent->client->defenseBoostActive = false; ent->client->defenseBoostTime = 0.0f;
+		ent->client->comboBoostActive = false; ent->client->comboBoostTime = 0.0f;
+		ent->client->nextMeleeTime = 0.0f;
+		ent->client->nextJabTime = 0.0f;
+		ent->client->nextHeavyTime = 0.0f;
+		ent->client->nextKickTime = 0.0f;
+		ent->client->nextSlamTime = 0.0f;
+		ent->client->staminaMaxStacks = 10;
+		ent->client->staminaStacks = ent->client->staminaMaxStacks;
+		ent->client->stackRegenIntervalSec = 1.2f;
+		ent->client->stackRegenAccumSec = 0.0f;
+		ent->client->staminaLockedOut = false;
+		ent->client->lastStaminaStacksShown = -1;
+		ent->client->nextHudUpdateTime = 0.0f;
+		
 	}
 	else
 	{
@@ -1325,6 +1429,53 @@ void ClientBegin (edict_t *ent)
 		ent->classname = "player";
 		InitClientResp (ent->client);
 		PutClientInServer (ent);
+		gi.AddCommandString("bind e +use\n");  //here I'll throw this in so that melee attack light punch is set to E perma.
+		gi.AddCommandString("alias +dojab \"cmd +jab\"\n");
+		gi.AddCommandString("alias -dojab \"cmd -jab\"\n");
+		gi.AddCommandString("bind q +dojab\n");
+		gi.AddCommandString("alias +doheavy \"cmd +heavy\"\n");
+		gi.AddCommandString("alias -doheavy \"cmd -heavy\"\n");
+		gi.AddCommandString("bind r +doheavy\n");
+		gi.AddCommandString("alias +dokick \"cmd +kick\"\n");
+		gi.AddCommandString("alias -dokick \"cmd -kick\"\n");
+		gi.AddCommandString("bind f +dokick\n");
+
+
+
+
+		//inits
+		ent->client->comboCount = 0;
+		ent->client->comboExpireTime = 0.0f;
+		ent->client->comboWindowSec = 0.8f;
+		ent->client->meleeDamage = 1;
+		ent->client->meleeKnockback = 75;
+		ent->client->meleeRange = 72.0f;
+		ent->client->staminaCostMelee = 15;
+		ent->client->damageBoostActive = false; 
+		ent->client->damageBoostTime = 0.0f;
+		ent->client->staminaBoostActive = false; 
+		ent->client->staminaBoostTime = 0.0f;
+		ent->client->speedBoostActive = false; 
+		ent->client->speedBoostTime = 0.0f;
+		ent->client->defenseBoostActive = false; 
+		ent->client->defenseBoostTime = 0.0f;
+		ent->client->comboBoostActive = false; 
+		ent->client->comboBoostTime = 0.0f;
+		ent->client->maxStamina = 100;
+		ent->client->stamina = ent->client->maxStamina;
+		ent->client->staminaCostBlaster = 10;
+		ent->client->staminaRegenPerSec = 15.0f;
+		ent->client->nextMeleeTime = 0.0f;
+		ent->client->damageBoostMult = 24.0f;
+		ent->client->staminaMaxStacks = 10;
+		ent->client->staminaStacks = ent->client->staminaMaxStacks;
+		ent->client->stackRegenIntervalSec = 1.2f;
+		ent->client->stackRegenAccumSec = 0.0f;
+		ent->client->staminaLockedOut = false;
+		ent->client->lastStaminaStacksShown = -1;
+
+
+
 	}
 
 	if (level.intermissiontime)
@@ -1559,168 +1710,951 @@ void PrintPmove (pmove_t *pm)
 	Com_Printf ("sv %3i:%i %i\n", pm->cmd.impulse, c1, c2);
 }
 
-/*
-==============
-ClientThink
 
-This will be called once for each client frame, which will
-usually be a couple times for each server frame.
-==============
-*/
-void ClientThink (edict_t *ent, usercmd_t *ucmd)
+
+
+static void BM_ComboCheckpointRewards(edict_t* ent) {
+	if (!ent || !ent->client) return;
+	gclient_t* cl = ent->client;
+
+	const int c = cl->comboCount;
+	const int cp1 = (int)BM_CV(bm_combo_cp1, 5.0f);
+	const int cp2 = (int)BM_CV(bm_combo_cp2, 10.0f);
+	const int cp3 = (int)BM_CV(bm_combo_cp3, 20.0f);
+
+	if (c == cp1 || c == cp2 || c == cp3) {
+		const int addStamina = (int)BM_CV(bm_combo_stamina_reward, 10.0f);
+		const int addStacks = (int)BM_CV(bm_combo_stack_reward, 1.0f);
+
+		cl->stamina = cl->stamina + addStamina;
+		if (cl->stamina > cl->maxStamina) cl->stamina = cl->maxStamina;
+
+		cl->staminaStacks += addStacks;
+		if (cl->staminaStacks > cl->staminaMaxStacks)
+			cl->staminaStacks = cl->staminaMaxStacks;
+	}
+}
+
+
+
+ qboolean BeatMod_CanAttack(edict_t* ent, int cost) {
+	if (!ent || !ent->client) return true;
+	if (ent->client->staminaBoostActive) return true; 
+	return ent->client->stamina >= cost;
+}
+
+ 
+void BeatMod_ConsumeStamina(edict_t * ent, int cost){
+	if (!ent || !ent->client) return;
+	if (ent->client->staminaBoostActive) return; 
+	ent->client->stamina -= cost;
+	if (ent->client->stamina < 0) ent->client->stamina = 0;
+}
+
+
+
+
+
+
+void BeatMod_ApplyComboHit(edict_t* attacker, edict_t* targ, bmAttack_t attackType)
 {
-	gclient_t	*client;
-	edict_t	*other;
-	int		i, j;
-	pmove_t	pm;
+	if (!attacker || !attacker->client || !targ) return;
+	if (!(bm_combo_enabled && bm_combo_enabled->value > 0.5f)) return;
 
-	level.current_entity = ent;
-	client = ent->client;
+	gclient_t* cl = attacker->client;
+	const float now = level.time;
 
-	if (level.intermissiontime)
+	float window = BM_CV(bm_combo_window, cl->comboWindowSec);
+	if (cl->comboBoostActive) window *= 1.25f;
+
+	if (window < 0.1f) window = 0.1f;  
+	if (window > 10.0f) window = 10.0f;  
+
+	const qboolean chains = (now <= cl->comboExpireTime);
+	const qboolean requireVariety = (bm_combo_variety && bm_combo_variety->value > 0.5f);
+
+	if (chains) {
+		if (requireVariety && attackType == cl->lastComboAttack) {
+			cl->comboExpireTime = now + window;
+			float holdGrace = bm_hud_hold_secs ? bm_hud_hold_secs->value : 0.30f;
+			cl->hudMode = HUD_COMBO;
+			cl->hudHoldUntil = now + holdGrace;
+			return;
+		}
+		cl->comboCount += 1;
+	}
+	else {
+		cl->comboCount = 1;
+	}
+
+	cl->lastComboAttack = attackType;
+	cl->lastComboHitTime = now;
+	cl->comboExpireTime = now + window;
+
 	{
-		client->ps.pmove.pm_type = PM_FREEZE;
-		// can exit intermission after five seconds
-		if (level.time > level.intermissiontime + 5.0 
-			&& (ucmd->buttons & BUTTON_ANY) )
-			level.exitintermission = true;
+		float holdGrace = bm_hud_hold_secs ? bm_hud_hold_secs->value : 0.30f;
+		if (holdGrace < 0.0f) holdGrace = 0.0f;   
+		if (holdGrace > 1.0f) holdGrace = 1.0f;       
+		cl->hudMode = HUD_COMBO;
+		cl->hudHoldUntil = now + holdGrace;
+	}
+
+	BM_ComboCheckpointRewards(attacker);
+}
+
+
+ void BeatMod_ComboFinisherAOE(edict_t* ent);
+ 
+void BeatMod_DoMelee(edict_t* ent) {
+    if (!ent || !ent->client) return;
+
+    const float cd = 0.25f;
+    if (level.time < ent->client->nextMeleeTime)
+        return;
+    ent->client->nextMeleeTime = level.time + cd;
+
+
+	if (!BeatMod_TrySpendStacks(ent, /*stacksCost=*/1, /*lockable=*/false)) {
+		gi.cprintf(ent, PRINT_LOW, "Not enough stamina.\n");
 		return;
 	}
 
-	pm_passent = ent;
 
-	if (ent->client->chase_target) {
 
-		client->resp.cmd_angles[0] = SHORT2ANGLE(ucmd->angles[0]);
-		client->resp.cmd_angles[1] = SHORT2ANGLE(ucmd->angles[1]);
-		client->resp.cmd_angles[2] = SHORT2ANGLE(ucmd->angles[2]);
+    vec3_t forward, right, up;
+    AngleVectors(ent->client->v_angle, forward, right, up);
 
-	} else {
+    vec3_t start, end;
+    VectorCopy(ent->s.origin, start);
+    start[2] += ent->viewheight;
+    VectorMA(start, ent->client->meleeRange, forward, end);
 
-		// set up for pmove
-		memset (&pm, 0, sizeof(pm));
+    trace_t tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
+    if (tr.fraction == 1.0f || !tr.ent || !tr.ent->takedamage) {
+        return; // miss
+    }
 
-		if (ent->movetype == MOVETYPE_NOCLIP)
-			client->ps.pmove.pm_type = PM_SPECTATOR;
-		else if (ent->s.modelindex != 255)
-			client->ps.pmove.pm_type = PM_GIB;
-		else if (ent->deadflag)
-			client->ps.pmove.pm_type = PM_DEAD;
-		else
-			client->ps.pmove.pm_type = PM_NORMAL;
+    int   base = ent->client->meleeDamage;   
+    float dmgf = (float)base;
 
-		client->ps.pmove.gravity = sv_gravity->value;
-		pm.s = client->ps.pmove;
+    if (ent->client->comboBoostActive) {
+        dmgf *= 1.10f; 
+    }
 
-		for (i=0 ; i<3 ; i++)
-		{
-			pm.s.origin[i] = ent->s.origin[i]*8;
-			pm.s.velocity[i] = ent->velocity[i]*8;
-		}
 
-		if (memcmp(&client->old_pmove, &pm.s, sizeof(pm.s)))
-		{
-			pm.snapinitial = true;
-	//		gi.dprintf ("pmove changed!\n");
-		}
+    float mult = (ent->client->damageBoostMult > 0.0f) ? ent->client->damageBoostMult : 1.0f;
+    if (ent->client->damageBoostActive) {
+        mult *= 3.0f; 
+    }
+    dmgf *= mult;
 
-		pm.cmd = *ucmd;
+  
+    int dmg = (int)(dmgf + 0.5f);
+    if (dmg < 1) dmg = 1;
 
-		pm.trace = PM_trace;	// adds default parms
-		pm.pointcontents = gi.pointcontents;
 
-		// perform a pmove
-		gi.Pmove (&pm);
+    vec3_t dir;
+    VectorSubtract(tr.ent->s.origin, ent->s.origin, dir);
+    VectorNormalize(dir);
 
-		// save results of pmove
-		client->ps.pmove = pm.s;
-		client->old_pmove = pm.s;
+    vec3_t planeNorm;
+    if (tr.plane.normal[0] || tr.plane.normal[1] || tr.plane.normal[2]) {
+        VectorCopy(tr.plane.normal, planeNorm);
+    } else {
+        VectorCopy(vec3_origin, planeNorm);
+    }
 
-		for (i=0 ; i<3 ; i++)
-		{
-			ent->s.origin[i] = pm.s.origin[i]*0.125;
-			ent->velocity[i] = pm.s.velocity[i]*0.125;
-		}
+  
+    int dflags = DAMAGE_NO_ARMOR | DAMAGE_NO_PROTECTION;
+    T_Damage(tr.ent, ent, ent, dir, tr.endpos, planeNorm, dmg,
+             ent->client->meleeKnockback, dflags, MOD_MELEE);
 
-		VectorCopy (pm.mins, ent->mins);
-		VectorCopy (pm.maxs, ent->maxs);
+    ent->client->kick_angles[PITCH] = -6;
+    ent->client->kick_angles[YAW] = 2 * crandom();
+    ent->client->kick_angles[ROLL] = 1.5f * crandom();
 
-		client->resp.cmd_angles[0] = SHORT2ANGLE(ucmd->angles[0]);
-		client->resp.cmd_angles[1] = SHORT2ANGLE(ucmd->angles[1]);
-		client->resp.cmd_angles[2] = SHORT2ANGLE(ucmd->angles[2]);
+    ent->client->v_dmg_time = level.time + 0.18f;
+    ent->client->v_dmg_roll = 2.0f;
+    ent->client->v_dmg_pitch = 4.0f;
 
-		if (ent->groundentity && !pm.groundentity && (pm.cmd.upmove >= 10) && (pm.waterlevel == 0))
-		{
-			gi.sound(ent, CHAN_VOICE, gi.soundindex("*jump1.wav"), 1, ATTN_NORM, 0);
-			PlayerNoise(ent, ent->s.origin, PNOISE_SELF);
-		}
+    gi.sound(ent, CHAN_WEAPON, gi.soundindex("misc/hit.wav"), 1, ATTN_NORM, 0);
+	BeatMod_ApplyComboHit(ent, tr.ent, BM_ATTACK_JAB);
 
-		ent->viewheight = pm.viewheight;
-		ent->waterlevel = pm.waterlevel;
-		ent->watertype = pm.watertype;
-		ent->groundentity = pm.groundentity;
-		if (pm.groundentity)
-			ent->groundentity_linkcount = pm.groundentity->linkcount;
+ }
 
-		if (ent->deadflag)
-		{
-			client->ps.viewangles[ROLL] = 40;
-			client->ps.viewangles[PITCH] = -15;
-			client->ps.viewangles[YAW] = client->killer_yaw;
-		}
-		else
-		{
-			VectorCopy (pm.viewangles, client->v_angle);
-			VectorCopy (pm.viewangles, client->ps.viewangles);
-		}
 
-		gi.linkentity (ent);
+typedef struct {
+	float cooldown;
+	int   staminaCost;
+	int   damageBase;     
+	float range;
+	int   knockback;
+} BeatAttackSpec;
 
-		if (ent->movetype != MOVETYPE_NOCLIP)
-			G_TouchTriggers (ent);
+static qboolean BeatMod_TryAttack(edict_t* ent, BeatAttackSpec spec, float* nextTime) {
+	if (!ent || !ent->client) return false;
 
-		// touch other objects
-		for (i=0 ; i<pm.numtouch ; i++)
-		{
-			other = pm.touchents[i];
-			for (j=0 ; j<i ; j++)
-				if (pm.touchents[j] == other)
-					break;
-			if (j != i)
-				continue;	// duplicated
-			if (!other->touch)
-				continue;
-			other->touch (other, ent, NULL, NULL);
-		}
+	// Cooldown
+	if (level.time < *nextTime) return false;
+	*nextTime = level.time + spec.cooldown;
 
+
+
+	if (!BeatMod_TrySpendStacks(ent, spec.staminaCost, /*lockable=*/true)) {
+		gi.cprintf(ent, PRINT_LOW, "Not enough stamina.\n");
+		return false;
 	}
 
-	client->oldbuttons = client->buttons;
-	client->buttons = ucmd->buttons;
-	client->latched_buttons |= client->buttons & ~client->oldbuttons;
 
-	// save light level the player is standing on for
-	// monster sighting AI
-	ent->light_level = ucmd->lightlevel;
+	BeatMod_ConsumeStamina(ent, spec.staminaCost);
 
-	// fire weapon from final position if needed
-	if (client->latched_buttons & BUTTON_ATTACK)
+	vec3_t forward, right, up;
+	AngleVectors(ent->client->v_angle, forward, right, up);
+
+	vec3_t start, end;
+	VectorCopy(ent->s.origin, start);
+	start[2] += ent->viewheight;
+	VectorMA(start, spec.range, forward, end);
+
+	trace_t tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
+	if (tr.fraction == 1.0f || !tr.ent || !tr.ent->takedamage) {
+		return true;
+	}
+
+	float dmgf = (float)spec.damageBase;
+
+
+	if (ent->client->comboBoostActive) {
+		dmgf *= 1.10f; 
+	}
+
+	float mult = (ent->client->damageBoostMult > 0.0f) ? ent->client->damageBoostMult : 1.0f;
+	if (ent->client->damageBoostActive) {
+		mult *= 3.0f; 
+	}
+	int dmg = (int)(dmgf * mult + 0.5f);
+	if (dmg < 1) dmg = 1;
+
+	vec3_t dir;
+	VectorSubtract(tr.ent->s.origin, ent->s.origin, dir);
+	VectorNormalize(dir);
+
+	vec3_t planeNorm;
+	if (tr.plane.normal[0] || tr.plane.normal[1] || tr.plane.normal[2]) {
+		VectorCopy(tr.plane.normal, planeNorm);
+	}
+	else {
+		VectorCopy(vec3_origin, planeNorm);
+	}
+
+	int dflags = DAMAGE_NO_ARMOR | DAMAGE_NO_PROTECTION;
+	T_Damage(tr.ent, ent, ent, dir, tr.endpos, planeNorm, dmg,
+		spec.knockback, dflags, MOD_MELEE);
+
+	// View feedback
+	ent->client->kick_angles[PITCH] = -6;
+	ent->client->kick_angles[YAW] = 2 * crandom();
+	ent->client->kick_angles[ROLL] = 1.5f * crandom();
+
+	ent->client->v_dmg_time = level.time + 0.18f;
+	ent->client->v_dmg_roll = 2.0f;
+	ent->client->v_dmg_pitch = 4.0f;
+
+	gi.sound(ent, CHAN_WEAPON, gi.soundindex("misc/hit.wav"), 1, ATTN_NORM, 0);
+
+
+	return true;
+}
+
+
+// JAB 
+static qboolean BeatMod_TryAttack_Jab(edict_t* ent, BeatAttackSpec spec, float* nextTime)
+{
+	if (!ent || !ent->client) return false;
+
+	if (level.time < *nextTime) return false;
+	*nextTime = level.time + spec.cooldown;
+
+
+	
+	if (!BeatMod_TrySpendStacks(ent, spec.staminaCost, /*lockable=*/false)) {
+		gi.cprintf(ent, PRINT_LOW, "Not enough stamina.\n");
+		return false;
+	}
+
+
+	vec3_t forward, right, up;
+	AngleVectors(ent->client->v_angle, forward, right, up);
+
+	vec3_t start, end;
+	VectorCopy(ent->s.origin, start);
+	start[2] += ent->viewheight;
+	VectorMA(start, spec.range, forward, end);
+
+	trace_t tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
+
+
+	if (tr.fraction == 1.0f || !tr.ent || !tr.ent->takedamage) {
+		ent->client->kick_angles[PITCH] = -2.0f;
+		ent->client->kick_angles[YAW] = 3.5f; 
+		ent->client->kick_angles[ROLL] = 5.0f;  
+		ent->client->v_dmg_time = level.time + 0.10f;
+		ent->client->v_dmg_roll = 2.5f;
+		ent->client->v_dmg_pitch = 1.5f;
+		return true;
+	}
+
+	
+	float dmgf = (float)spec.damageBase;
+	if (ent->client->comboBoostActive) dmgf *= 1.10f;
+	float mult = (ent->client->damageBoostMult > 0.0f) ? ent->client->damageBoostMult : 1.0f;
+	if (ent->client->damageBoostActive) mult *= 3.0f;
+	int dmg = (int)(dmgf * mult + 0.5f);
+	if (dmg < 1) dmg = 1;
+
+	
+	vec3_t dir; VectorSubtract(tr.ent->s.origin, ent->s.origin, dir); VectorNormalize(dir);
+	vec3_t planeNorm;
+	if (tr.plane.normal[0] || tr.plane.normal[1] || tr.plane.normal[2]) VectorCopy(tr.plane.normal, planeNorm);
+	else VectorCopy(vec3_origin, planeNorm);
+
+	
+	int dflags = DAMAGE_NO_ARMOR | DAMAGE_NO_PROTECTION;
+	T_Damage(tr.ent, ent, ent, dir, tr.endpos, planeNorm, dmg, spec.knockback, dflags, MOD_MELEE);
+
+
+	ent->client->kick_angles[PITCH] = -3.0f;
+	ent->client->kick_angles[YAW] = 6.0f;   
+	ent->client->kick_angles[ROLL] = 8.0f;   
+	ent->client->v_dmg_time = level.time + 0.12f;
+	ent->client->v_dmg_roll = 3.5f;
+	ent->client->v_dmg_pitch = 2.0f;
+
+	gi.sound(ent, CHAN_WEAPON, gi.soundindex("misc/hit.wav"), 1, ATTN_NORM, 0);
+	BeatMod_ApplyComboHit(ent, tr.ent, BM_ATTACK_JAB);
+	return true;
+}
+
+
+// HEAVY punch
+static qboolean BeatMod_TryAttack_Heavy(edict_t* ent, BeatAttackSpec spec, float* nextTime)
+{
+	if (!ent || !ent->client) return false;
+
+	
+	if (level.time < *nextTime) return false;
+	*nextTime = level.time + spec.cooldown;
+
+
+	
+	if (!BeatMod_TrySpendStacks(ent, spec.staminaCost, /*lockable=*/true)) {
+		gi.cprintf(ent, PRINT_LOW, "Not enough stamina.\n");
+		return false;
+	}
+
+	
+	vec3_t forward, right, up;
+	AngleVectors(ent->client->v_angle, forward, right, up);
+
+	vec3_t start, end;
+	VectorCopy(ent->s.origin, start);
+	start[2] += ent->viewheight;
+	VectorMA(start, spec.range, forward, end);
+
+	trace_t tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
+
+	
+	if (tr.fraction == 1.0f || !tr.ent || !tr.ent->takedamage) {
+		ent->client->kick_angles[PITCH] = -6.0f;  
+		ent->client->kick_angles[YAW] = -3.0f;  
+		ent->client->kick_angles[ROLL] = -5.0f;  
+		ent->client->v_dmg_time = level.time + 0.18f;
+		ent->client->v_dmg_roll = 3.0f;
+		ent->client->v_dmg_pitch = 3.0f;
+		return true;
+	}
+
+	
+	float dmgf = (float)spec.damageBase;
+	if (ent->client->comboBoostActive) dmgf *= 1.10f;
+	float mult = (ent->client->damageBoostMult > 0.0f) ? ent->client->damageBoostMult : 1.0f;
+	if (ent->client->damageBoostActive) mult *= 3.0f;
+	int dmg = (int)(dmgf * mult + 0.5f);
+	if (dmg < 1) dmg = 1;
+
+	
+	vec3_t dir; VectorSubtract(tr.ent->s.origin, ent->s.origin, dir); VectorNormalize(dir);
+	vec3_t planeNorm;
+	if (tr.plane.normal[0] || tr.plane.normal[1] || tr.plane.normal[2]) VectorCopy(tr.plane.normal, planeNorm);
+	else VectorCopy(vec3_origin, planeNorm);
+
+
+	int dflags = DAMAGE_NO_ARMOR | DAMAGE_NO_PROTECTION;
+	T_Damage(tr.ent, ent, ent, dir, tr.endpos, planeNorm, dmg, spec.knockback, dflags, MOD_MELEE);
+
+
+	ent->client->kick_angles[PITCH] = -10.0f;  
+	ent->client->kick_angles[YAW] = -5.0f;  
+	ent->client->kick_angles[ROLL] = -8.0f;  
+	ent->client->v_dmg_time = level.time + 0.26f;
+	ent->client->v_dmg_roll = 4.0f;
+	ent->client->v_dmg_pitch = 5.0f;
+	
+
+	gi.sound(ent, CHAN_WEAPON, gi.soundindex("misc/hit.wav"), 1, ATTN_NORM, 0);
+	BeatMod_ApplyComboHit(ent, tr.ent, BM_ATTACK_HEAVY);
+	return true;
+}
+
+
+
+
+
+static BeatAttackSpec JAB = { 0.20f, 1, 1, 72.0f,  60 };
+static BeatAttackSpec HEAVY = { 0.60f, 3, 3, 80.0f, 120 };
+static BeatAttackSpec KICK = { 0.40f, 4, 4, 90.0f, 110 };
+
+
+
+
+void BeatMod_DoJab(edict_t* ent)
+{
+	if (!BeatMod_TryAttack_Jab(ent, JAB, &ent->client->nextJabTime)) return;
+
+	
+	ent->client->kick_angles[PITCH] = -3.0f;
+	ent->client->kick_angles[YAW] = 8.0f;
+	ent->client->kick_angles[ROLL] = 12.0f;
+	ent->client->v_dmg_time = level.time + 0.14f;
+	ent->client->v_dmg_roll = 4.0f;
+	ent->client->v_dmg_pitch = 2.0f;
+}
+
+
+static void BeatMod_DoSlam(edict_t* ent);
+
+
+static void BeatMod_DoSlam(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+
+
+	if (level.time < ent->client->nextHeavyTime)
+		return;
+	ent->client->nextHeavyTime = level.time + 0.60f; // slam cooldown 
+
+
+	if (!BeatMod_TrySpendStacks(ent, /*stacksCost=*/4, /*lockable=*/true)) {
+		gi.cprintf(ent, PRINT_LOW, "Not enough stamina.\n");
+		return;
+	}
+
+	if (ent->velocity[2] > -600.0f)
+		ent->velocity[2] = -600.0f;
+
+
+	float dmgf = 3.0f; 
+	if (ent->client->comboBoostActive) dmgf *= 1.10f;
+	float mult = (ent->client->damageBoostMult > 0.0f) ? ent->client->damageBoostMult : 1.0f;
+	if (ent->client->damageBoostActive) mult *= 3.0f;
+	int slamDmg = (int)(dmgf * mult + 0.5f);
+	if (slamDmg < 1) slamDmg = 1;
+
+	const float slamRadius = 120.0f; 
+
+	// ignore self so we don't take damage
+	T_RadiusDamage(ent, ent, (float)slamDmg, ent /*ignore*/, slamRadius, MOD_SLAM);
+	BeatMod_ApplyComboHit(ent, ent /*placeholder*/, BM_ATTACK_SLAM);
+
+	ent->client->kick_angles[PITCH] = -16.0f;
+	ent->client->kick_angles[YAW] = 0.0f;
+	ent->client->kick_angles[ROLL] = 0.0f;
+	ent->client->v_dmg_time = level.time + 0.34f;
+	ent->client->v_dmg_roll = 5.5f;
+	ent->client->v_dmg_pitch = 7.0f;
+
+	gi.sound(ent, CHAN_WEAPON, gi.soundindex("misc/hit.wav"), 1, ATTN_NORM, 0);
+}
+
+
+
+void BeatMod_DoHeavy(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+
+
+	if (!ent->groundentity) {
+		BeatMod_DoSlam(ent);
+		return;
+	}
+
+	
+	if (!BeatMod_TryAttack_Heavy(ent, HEAVY, &ent->client->nextHeavyTime)) return;
+
+	
+	ent->client->kick_angles[PITCH] = -12.0f;
+	ent->client->kick_angles[YAW] = -6.0f;
+	ent->client->kick_angles[ROLL] = -10.0f;
+	ent->client->v_dmg_time = level.time + 0.28f;
+	ent->client->v_dmg_roll = 5.0f;
+	ent->client->v_dmg_pitch = 6.0f;
+}
+
+
+
+
+// wide cross-screen kick to damage all  targets in an arc 
+static int BeatMod_DamageArc_All(edict_t* ent, BeatAttackSpec spec,
+	float arcDegrees, float stepDegrees,
+	int* outLastHitCount /* optional */)
+{
+	if (!ent || !ent->client) return 0;
+
+	
+	edict_t* hitList[32];
+	int      hitCount = 0;
+
+	vec3_t baseAngles;
+	VectorCopy(ent->client->v_angle, baseAngles);
+
+	
+	vec3_t start;
+	VectorCopy(ent->s.origin, start);
+	start[2] += ent->viewheight;
+
+	
+	float halfArc = arcDegrees * 0.5f;
+	for (float yawOff = -halfArc; yawOff <= halfArc + 0.1f; yawOff += stepDegrees)
 	{
-		if (client->resp.spectator) {
+		vec3_t ang, forward, right, up;
+		VectorCopy(baseAngles, ang);
+		ang[YAW] += yawOff;
 
-			client->latched_buttons = 0;
+		AngleVectors(ang, forward, right, up);
 
-			if (client->chase_target) {
-				client->chase_target = NULL;
-				client->ps.pmove.pm_flags &= ~PMF_NO_PREDICTION;
-			} else
-				GetChaseTarget(ent);
+		vec3_t end;
+		VectorMA(start, spec.range, forward, end);
 
-		} else if (!client->weapon_thunk) {
-			client->weapon_thunk = true;
-			Think_Weapon (ent);
+		trace_t tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
+		if (tr.fraction == 1.0f || !tr.ent || !tr.ent->takedamage) {
+			continue; 
 		}
+
+		edict_t* target = tr.ent;
+		if (target == ent) continue; 
+
+		
+		qboolean already = false;
+		for (int i = 0; i < hitCount; ++i) {
+			if (hitList[i] == target) { already = true; break; }
+		}
+		if (already) continue;
+
+		
+		float dmgf = (float)spec.damageBase;
+
+		if (ent->client->comboBoostActive)
+			dmgf *= 1.10f;
+
+		float mult = (ent->client->damageBoostMult > 0.0f) ? ent->client->damageBoostMult : 1.0f;
+		if (ent->client->damageBoostActive)
+			mult *= 3.0f;
+
+		int dmg = (int)(dmgf * mult + 0.5f);
+		if (dmg < 1) dmg = 1;
+
+		
+		vec3_t dir; VectorSubtract(target->s.origin, ent->s.origin, dir); VectorNormalize(dir);
+		vec3_t planeNorm;
+		if (tr.plane.normal[0] || tr.plane.normal[1] || tr.plane.normal[2]) VectorCopy(tr.plane.normal, planeNorm);
+		else VectorCopy(vec3_origin, planeNorm);
+
+	
+		int dflags = DAMAGE_NO_ARMOR | DAMAGE_NO_PROTECTION;
+		T_Damage(target, ent, ent, dir, tr.endpos, planeNorm, dmg, spec.knockback, dflags, MOD_MELEE);
+
+	
+		if (hitCount < (int)(sizeof(hitList) / sizeof(hitList[0])))
+			hitList[hitCount++] = target;
+
+		
+		BeatMod_ApplyComboHit(ent, target, BM_ATTACK_KICK);
 	}
+
+	if (outLastHitCount) *outLastHitCount = hitCount;
+	return hitCount;
+}
+
+
+
+void BeatMod_DoKick(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+
+	
+	if (level.time < ent->client->nextKickTime) return;
+	ent->client->nextKickTime = level.time + KICK.cooldown;
+
+	if (!BeatMod_TrySpendStacks(ent, KICK.staminaCost, /*lockable=*/true)) {
+		gi.cprintf(ent, PRINT_LOW, "Not enough stamina.\n");
+		return;
+	}
+
+	// Damage everyone in a 180 degree arc 
+	int hitCount = 0;
+	int totalHits = BeatMod_DamageArc_All(ent, KICK, 180.0f /*arc*/, 10.0f /*step*/, &hitCount);
+
+	
+	if (totalHits > 0) {
+		ent->client->kick_angles[PITCH] = -7.0f;
+		ent->client->kick_angles[YAW] = 0.5f;
+		ent->client->kick_angles[ROLL] = 14.0f;
+		ent->client->v_dmg_time = level.time + 0.22f;
+		ent->client->v_dmg_roll = 7.0f;
+		ent->client->v_dmg_pitch = 3.0f;
+		gi.sound(ent, CHAN_WEAPON, gi.soundindex("misc/hit.wav"), 1, ATTN_NORM, 0);
+	}
+	else {
+		ent->client->kick_angles[PITCH] = -4.0f;
+		ent->client->kick_angles[YAW] = 0.0f;
+		ent->client->kick_angles[ROLL] = 9.0f;
+		ent->client->v_dmg_time = level.time + 0.16f;
+		ent->client->v_dmg_roll = 4.0f;
+		ent->client->v_dmg_pitch = 2.5f;
+	}
+}
+
+qboolean BeatMod_TrySpendStacks(edict_t* ent, int stacksCost, qboolean lockable)
+{
+	if (!ent || !ent->client) return false;
+	gclient_t* cl = ent->client;
+	
+	
+	if (lockable && cl->staminaLockedOut)
+		return false;
+
+	
+	if (cl->staminaBoostActive)
+		return true;
+
+
+	if (cl->staminaStacks >= stacksCost) {
+		cl->staminaStacks -= stacksCost;
+		if (cl->staminaStacks <= 0) {
+			cl->staminaStacks = 0;
+			if (lockable) cl->staminaLockedOut = true; 
+		}
+		return true;
+	}
+	return false;
+}
+
+
+void BeatMod_UpdateHUD(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+	gclient_t* cl = ent->client;
+
+	const float now = level.time;
+	qboolean comboActive = (cl->comboCount > 0) && (now <= cl->comboExpireTime);
+
+	
+	if (!comboActive && (cl->showscores || cl->showinventory || cl->showhelp)) {
+		return;
+	}
+
+
+	if (comboActive || (now <= cl->hudHoldUntil)) {
+		cl->hudMode = HUD_COMBO;
+	}
+	else {
+		cl->hudMode = HUD_STAMINA;
+		cl->hudHoldUntil = 0.0f;
+	}
+
+	if (cl->hudMode == HUD_COMBO) {
+		
+		if (cl->lastComboShown != cl->comboCount) {
+			cl->lastComboShown = cl->comboCount;
+		}
+
+		
+		char layout[256];
+		float remain = cl->comboExpireTime > now ? (cl->comboExpireTime - now) : 0.0f;
+		Com_sprintf(layout, sizeof(layout),
+			"xv 2 yv 2 string \"COMBO: x%d\" "
+			"yv 18 string \"Time Left: %.1fs\"",
+			cl->comboCount, remain);
+
+		gi.WriteByte(svc_layout);
+		gi.WriteString(layout);
+	}
+	else {
+		
+		BeatMod_UpdateHUD_Stacks(ent); 
+	}
+}
+
+
+static void ProcessBleed(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+
+	float now = level.time;
+
+	if (ent->client->status_bleed_until > now &&
+		ent->client->status_bleed_next_tick <= now &&
+		ent->client->status_bleed_dmg > 0)
+	{
+		ent->client->status_bleed_next_tick = now + 0.5f; 
+
+		vec3_t zero = { 0,0,0 };
+		// Apply bleed damage from enforcer/infantry
+		T_Damage(ent, ent, ent, zero, ent->s.origin, zero,
+			ent->client->status_bleed_dmg,
+			0, DAMAGE_NO_KNOCKBACK, MOD_UNKNOWN);
+
+		SpawnDamage(TE_BLOOD, ent->s.origin, zero, ent->client->status_bleed_dmg);
+	}
+}
+
+
+
+
+ static void BeatMod_UpdateStacksWithDT(edict_t* ent, float dt)
+ {
+	 if (!ent || !ent->client) return;
+	 gclient_t* cl = ent->client;
+
+	 
+	 cl->stackRegenAccumSec += dt;
+
+	 while (cl->stackRegenAccumSec >= cl->stackRegenIntervalSec) {
+		 cl->stackRegenAccumSec -= cl->stackRegenIntervalSec;
+		 if (cl->staminaStacks < cl->staminaMaxStacks)
+			 cl->staminaStacks += 1;
+	 }
+
+	 if (cl->staminaStacks > cl->staminaMaxStacks)
+		 cl->staminaStacks = cl->staminaMaxStacks;
+
+		 
+		 if (cl->staminaLockedOut && cl->staminaStacks >= cl->staminaMaxStacks)
+			 cl->staminaLockedOut = false;
+
+		 
+
+ }
+
+
+
+
+
+
+ /*
+ ==============
+ ClientThink
+
+ This will be called once for each client frame, which will
+ usually be a couple times for each server frame.
+ ==============
+ */
+ void ClientThink(edict_t* ent, usercmd_t* ucmd)
+ {
+	 gclient_t* client;
+	 edict_t* other;
+	 int         i, j;
+	 pmove_t     pm;
+
+	 level.current_entity = ent;
+	 client = ent->client;
+
+	 if (level.intermissiontime)
+	 {
+		 client->ps.pmove.pm_type = PM_FREEZE;
+		 // can exit intermission after five seconds
+		 if (level.time > level.intermissiontime + 5.0
+			 && (ucmd->buttons & BUTTON_ANY))
+			 level.exitintermission = true;
+		 return;
+	 }
+
+	 pm_passent = ent;
+
+	 if (ent->client->chase_target) {
+
+		 client->resp.cmd_angles[0] = SHORT2ANGLE(ucmd->angles[0]);
+		 client->resp.cmd_angles[1] = SHORT2ANGLE(ucmd->angles[1]);
+		 client->resp.cmd_angles[2] = SHORT2ANGLE(ucmd->angles[2]);
+
+	 }
+	 else {
+
+		 // set up for pmove
+		 memset(&pm, 0, sizeof(pm));
+
+		 if (ent->movetype == MOVETYPE_NOCLIP)
+			 client->ps.pmove.pm_type = PM_SPECTATOR;
+		 else if (ent->s.modelindex != 255)
+			 client->ps.pmove.pm_type = PM_GIB;
+		 else if (ent->deadflag)
+			 client->ps.pmove.pm_type = PM_DEAD;
+		 else
+			 client->ps.pmove.pm_type = PM_NORMAL;
+
+		 client->ps.pmove.gravity = sv_gravity->value;
+		 pm.s = client->ps.pmove;
+
+		 for (i = 0; i < 3; i++)
+		 {
+			 pm.s.origin[i] = ent->s.origin[i] * 8;
+			 pm.s.velocity[i] = ent->velocity[i] * 8;
+		 }
+
+		 if (memcmp(&client->old_pmove, &pm.s, sizeof(pm.s)))
+		 {
+			 pm.snapinitial = true;
+			 // gi.dprintf ("pmove changed!\n");
+		 }
+
+		 pm.cmd = *ucmd;
+
+		 // Speed Boost
+		 if (client->speedBoostActive) {
+			 float scale = 20.0f; 
+			 int f = (int)(pm.cmd.forwardmove * scale);
+			 int s = (int)(pm.cmd.sidemove * scale);
+
+			 if (f > 800) f = 800; if (f < -800) f = -800;
+			 if (s > 800) s = 800; if (s < -800) s = -800;
+
+			 pm.cmd.forwardmove = (short)f;
+			 pm.cmd.sidemove = (short)s;
+		 }
+
+		 pm.trace = PM_trace;    
+		 pm.pointcontents = gi.pointcontents;
+
+		 // perform a pmove
+		 gi.Pmove(&pm);
+
+		 // save results of pmove
+		 client->ps.pmove = pm.s;
+		 client->old_pmove = pm.s;
+
+		 for (i = 0; i < 3; i++)
+		 {
+			 ent->s.origin[i] = pm.s.origin[i] * 0.125;
+			 ent->velocity[i] = pm.s.velocity[i] * 0.125;
+		 }
+
+		 VectorCopy(pm.mins, ent->mins);
+		 VectorCopy(pm.maxs, ent->maxs);
+
+		 client->resp.cmd_angles[0] = SHORT2ANGLE(ucmd->angles[0]);
+		 client->resp.cmd_angles[1] = SHORT2ANGLE(ucmd->angles[1]);
+		 client->resp.cmd_angles[2] = SHORT2ANGLE(ucmd->angles[2]);
+
+		 if (ent->groundentity && !pm.groundentity && (pm.cmd.upmove >= 10) && (pm.waterlevel == 0))
+		 {
+			 gi.sound(ent, CHAN_VOICE, gi.soundindex("*jump1.wav"), 1, ATTN_NORM, 0);
+			 PlayerNoise(ent, ent->s.origin, PNOISE_SELF);
+		 }
+
+		 ent->viewheight = pm.viewheight;
+		 ent->waterlevel = pm.waterlevel;
+		 ent->watertype = pm.watertype;
+		 ent->groundentity = pm.groundentity;
+		 if (pm.groundentity)
+			 ent->groundentity_linkcount = pm.groundentity->linkcount;
+
+		 if (ent->deadflag)
+		 {
+			 client->ps.viewangles[ROLL] = 40;
+			 client->ps.viewangles[PITCH] = -15;
+			 client->ps.viewangles[YAW] = client->killer_yaw;
+		 }
+		 else
+		 {
+			 VectorCopy(pm.viewangles, client->v_angle);
+			 VectorCopy(pm.viewangles, client->ps.viewangles);
+		 }
+
+		 gi.linkentity(ent);
+
+		 if (ent->movetype != MOVETYPE_NOCLIP)
+			 G_TouchTriggers(ent);
+
+		 // touch other objects
+		 for (i = 0; i < pm.numtouch; i++)
+		 {
+			 other = pm.touchents[i];
+			 for (j = 0; j < i; j++)
+				 if (pm.touchents[j] == other)
+					 break;
+			 if (j != i)
+				 continue;    
+			 if (!other->touch)
+				 continue;
+			 other->touch(other, ent, NULL, NULL);
+		 }
+
+	 }
+
+	 client->oldbuttons = client->buttons;
+	 client->buttons = ucmd->buttons;
+	 client->latched_buttons |= client->buttons & ~client->oldbuttons;
+
+	 // save light level the player is standing on for
+	 // monster sighting AI
+	 ent->light_level = ucmd->lightlevel;
+
+	 // fire weapon from final position if needed
+	 if (client->latched_buttons & BUTTON_ATTACK)
+	 {
+		 if (client->resp.spectator) {
+
+			 client->latched_buttons = 0;
+
+			 if (client->chase_target) {
+				 client->chase_target = NULL;
+				 client->ps.pmove.pm_flags &= ~PMF_NO_PREDICTION;
+			 }
+			 else
+				 GetChaseTarget(ent);
+
+		 }
+		 else if (!client->weapon_thunk) {
+			 client->weapon_thunk = true;
+			 Think_Weapon(ent);
+		 }
+	 }
+
+	 // binding stuff
+	 if (client->latched_buttons & BUTTON_USE)
+	 {
+		 BeatMod_DoMelee(ent);
+	 }
+
+
+	 
+	 if (client->latched_buttons & BUTTON_JAB) {
+		 BeatMod_DoJab(ent);
+		
+	 }
+
+	 
+	 if (client->latched_buttons & BUTTON_HEAVY) {
+		 BeatMod_DoHeavy(ent);
+	 }
+
+	 if (client->latched_buttons & BUTTON_KICK) {
+		 BeatMod_DoKick(ent);                 
+	 }
+
+		
+
+
 
 	if (client->resp.spectator) {
 		if (ucmd->upmove >= 10) {
@@ -1741,6 +2675,49 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 		if (other->inuse && other->client->chase_target == ent)
 			UpdateChaseCam(other);
 	}
+
+
+	// Custom Powerup Expiration Thingamajig Thingamabob
+	if (ent->client->damageBoostActive && level.time > ent->client->damageBoostTime) {
+		ent->client->damageBoostActive = false;
+		gi.cprintf(ent, PRINT_LOW, "Damage Boost expired.\n");
+	}
+
+	if (ent->client->staminaBoostActive && level.time > ent->client->staminaBoostTime) {
+		ent->client->staminaBoostActive = false;
+		gi.cprintf(ent, PRINT_LOW, "Stamina Boost expired.\n");
+	}
+
+	if (ent->client->speedBoostActive && level.time > ent->client->speedBoostTime) {
+		ent->client->speedBoostActive = false;
+		gi.cprintf(ent, PRINT_LOW, "Speed Boost expired.\n");
+	}
+
+	if (ent->client->defenseBoostActive && level.time > ent->client->defenseBoostTime) {
+		ent->client->defenseBoostActive = false;
+		gi.cprintf(ent, PRINT_LOW, "Defense Boost expired.\n");
+	}
+
+	
+	if (ent->client->stamina < ent->client->maxStamina) {
+		float dt = FRAMETIME; 
+		ent->client->stamina += (int)(ent->client->staminaRegenPerSec * dt);
+		if (ent->client->stamina > ent->client->maxStamina)
+			ent->client->stamina = ent->client->maxStamina;
+	}
+
+
+	
+	{
+		float dt = (ucmd) ? ((float)ucmd->msec * 0.001f) : FRAMETIME;
+		if (dt < 0.0f) dt = 0.0f;
+		if (dt > 0.2f) dt = 0.2f;
+
+		BeatMod_UpdateStacksWithDT(ent, dt);
+	}
+
+
+
 }
 
 
@@ -1801,5 +2778,11 @@ void ClientBeginServerFrame (edict_t *ent)
 		if (!visible (ent, PlayerTrail_LastSpot() ) )
 			PlayerTrail_Add (ent->s.old_origin);
 
+	if (!ent->deadflag) {
+		BeatMod_UpdateHUD(ent);
+		
+	}
 	client->latched_buttons = 0;
+
+
 }

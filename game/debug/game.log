@@ -1,0 +1,314 @@
+﻿cl : command line warning D9035: option 'Gm' has been deprecated and will be removed in a future release
+  q_shared.c
+C:\Users\Lucanite\quake2Mod\game\q_shared.c(876,3): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\q_shared.c(897,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\q_shared.c(923,2): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\q_shared.c(1056,2): warning C4996: 'vsprintf': This function or variable may be unsafe. Consider using vsprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\q_shared.c(1230,8): warning C4996: 'vsprintf': This function or variable may be unsafe. Consider using vsprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\q_shared.c(1234,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\q_shared.c(1334,4): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  p_weapon.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  p_view.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\p_view.c(37,4): warning C4996: 'strncat': This function or variable may be unsafe. Consider using strncat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  p_trail.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  p_hud.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\p_hud.c(249,4): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\p_hud.c(260,3): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  p_client.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\p_client.c(1521,3): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\p_client.c(1526,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\p_client.c(1566,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\p_client.c(1828,29): warning C4013: 'BeatMod_TrySpendStacks' undefined; assuming extern returning int
+C:\Users\Lucanite\quake2Mod\game\p_client.c(2455,14): warning C4013: 'SpawnDamage' undefined; assuming extern returning int
+  m_tank.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_supertank.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_soldier.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_parasite.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_mutant.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_move.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_medic.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_insane.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_infantry.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_hover.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_gunner.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_gladiator.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_flyer.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_float.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  Generating Code...
+  Compiling...
+  m_flipper.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_flash.c
+  m_chick.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_brain.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_boss32.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_boss31.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_boss3.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_boss2.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_berserk.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  m_actor.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  g_weapon.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  g_utils.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_utils.c(396,2): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  g_turret.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  g_trigger.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  g_target.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_target.c(93,3): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_target.c(121,3): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_target.c(123,3): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  g_svcmds.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_svcmds.c(249,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_svcmds.c(251,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_svcmds.c(255,6): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  g_spawn.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_spawn.c(381,5): warning C4996: 'sscanf': This function or variable may be unsafe. Consider using sscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_spawn.c(434,3): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_spawn.c(544,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_spawn.c(545,2): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_spawn.c(832,3): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_spawn.c(839,3): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_spawn.c(842,3): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  g_save.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_save.c(511,6): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_save.c(516,2): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_save.c(537,6): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_save.c(677,6): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_save.c(732,6): warning C4996: 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  g_phys.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  g_monster.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  Generating Code...
+  Compiling...
+  g_misc.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(72,31): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(84,58): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(93,59): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(214,31): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(283,21): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(283,50): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(287,21): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(287,49): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(291,21): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(291,49): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(295,21): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(295,49): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_misc.c(2064,11): warning C4996: 'localtime': This function or variable may be unsafe. Consider using localtime_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  g_main.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_main.c(174,2): warning C4996: 'vsprintf': This function or variable may be unsafe. Consider using vsprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_main.c(186,2): warning C4996: 'vsprintf': This function or variable may be unsafe. Consider using vsprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_main.c(259,7): warning C4996: 'strdup': The POSIX name for this item is deprecated. Instead, use the ISO C and C++ conformant name: _strdup. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_main.c(261,7): warning C4996: 'strtok': This function or variable may be unsafe. Consider using strtok_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_main.c(265,9): warning C4996: 'strtok': This function or variable may be unsafe. Consider using strtok_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_main.c(278,8): warning C4996: 'strtok': This function or variable may be unsafe. Consider using strtok_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  g_items.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  g_func.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  g_combat.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_combat.c(500,20): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_combat.c(528,25): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_combat.c(537,25): warning C4090: 'function': different 'const' qualifiers
+C:\Users\Lucanite\quake2Mod\game\g_combat.c(537,64): warning C4090: 'function': different 'const' qualifiers
+  g_cmds.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(44,2): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(67,2): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(68,2): warning C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(732,4): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(735,3): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(818,3): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(819,3): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(820,3): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(831,3): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(838,2): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(895,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(903,4): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(907,3): warning C4996: 'strcat': This function or variable may be unsafe. Consider using strcat_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\Lucanite\quake2Mod\game\g_cmds.c(1073,23): warning C4090: 'function': different 'const' qualifiers
+  g_chase.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  g_ai.c
+C:\Users\Lucanite\quake2Mod\game\g_local.h(763,1): warning C4005: 'DAMAGE_NO_ARMOR': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(53): message : see previous definition of 'DAMAGE_NO_ARMOR'
+C:\Users\Lucanite\quake2Mod\game\g_local.h(767,1): warning C4005: 'DAMAGE_NO_PROTECTION': macro redefinition
+C:\Users\Lucanite\quake2Mod\game\g_local.h(56): message : see previous definition of 'DAMAGE_NO_PROTECTION'
+  Generating Code...
+C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\Msbuild\Microsoft\VC\v160\Microsoft.CppBuild.targets(1369,5): warning MSB8012: TargetPath(C:\Users\Lucanite\quake2Mod\debug\game.dll) does not match the Linker's OutputFile property value (C:\Users\Lucanite\quake2Mod\debug\gamex86.dll). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Link.OutputFile).
+C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\Msbuild\Microsoft\VC\v160\Microsoft.CppBuild.targets(1371,5): warning MSB8012: TargetName(game) does not match the Linker's OutputFile property value (gamex86). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Link.OutputFile).
+g_ai.obj : warning LNK4075: ignoring '/EDITANDCONTINUE' due to '/INCREMENTAL:NO' specification
+     Creating library .\..\debug\gamex86.lib and object .\..\debug\gamex86.exp
+  game.vcxproj -> C:\Users\Lucanite\quake2Mod\debug\game.dll

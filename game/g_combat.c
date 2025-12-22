@@ -1,4 +1,4 @@
-/*
+﻿/*
 Copyright (C) 1997-2001 Id Software, Inc.
 
 This program is free software; you can redistribute it and/or
@@ -144,6 +144,72 @@ void SpawnDamage (int type, vec3_t origin, vec3_t normal, int damage)
 }
 
 
+// --- g_combat.c helpers ---
+
+// Conservative gate: treat as "melee" when a monster directly damages the player
+// with its own body (inflictor == attacker), no radius, and is close.
+// Works with your current MOD_UNKNOWN melee calls.
+static qboolean IsMonsterMeleeHit(edict_t* targ, edict_t* inflictor, edict_t* attacker, int dflags, int mod)
+{
+	if (!targ || !targ->client)                          return false;                // only care about player targets
+	if (!attacker || !(attacker->svflags & SVF_MONSTER))  return false;                // must be a monster
+	if (inflictor != attacker)                            return false;                // exclude bullets, grenades
+	if (dflags & DAMAGE_RADIUS)                           return false;                // exclude splash
+
+	// Prefer mod check if you later switch to MOD_MELEE; for now accept MOD_UNKNOWN from your melee calls
+	// qboolean modLooksMelee = (mod == MOD_HIT || mod == MOD_UNKNOWN);
+
+	// Distance sanity: melee reach-ish (70 units); use targ->s.origin vs attacker->s.origin
+	vec3_t delta;
+	VectorSubtract(targ->s.origin, attacker->s.origin, delta);
+	float dist2 = delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2];
+
+	// 70^2 = 4900
+	if (dist2 > 4900.0f) return false;
+
+	return true;
+}
+
+static void ApplyBleedToClient(edict_t* player, int perTick, float duration, float tickInterval)
+{
+	if (!player || !player->client) return;
+
+	float now = level.time;
+	if (player->client->status_bleed_until < now) {
+		// New bleed starts now
+		player->client->status_bleed_next_tick = now + tickInterval;
+		player->client->status_bleed_dmg = perTick;
+		player->client->status_bleed_until = now + duration;
+	}
+	else {
+		// Refresh/extend: push out the end, keep same per-tick
+		player->client->status_bleed_until = now + duration;
+	}
+}
+
+
+void ProcessBleed(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+
+	float now = level.time;
+
+	if (ent->client->status_bleed_until > now &&
+		ent->client->status_bleed_next_tick <= now &&
+		ent->client->status_bleed_dmg > 0)
+	{
+		ent->client->status_bleed_next_tick = now + 0.5f; // interval
+
+		vec3_t zero = { 0,0,0 };
+		T_Damage(ent, ent, ent, zero, ent->s.origin, zero,
+			ent->client->status_bleed_dmg,
+			0, DAMAGE_NO_KNOCKBACK, MOD_UNKNOWN);
+
+		SpawnDamage(TE_BLOOD, ent->s.origin, zero, ent->client->status_bleed_dmg);
+	}
+}
+
+
 /*
 ============
 T_Damage
@@ -234,6 +300,8 @@ static int CheckPowerArmor (edict_t *ent, vec3_t point, vec3_t normal, int damag
 		damage = (2 * damage) / 3;
 	}
 
+
+
 	save = power * damagePerCell;
 	if (!save)
 		return 0;
@@ -244,6 +312,8 @@ static int CheckPowerArmor (edict_t *ent, vec3_t point, vec3_t normal, int damag
 	ent->powerarmor_time = level.time + 0.2;
 
 	power_used = save / damagePerCell;
+
+
 
 	if (client)
 		client->pers.inventory[index] -= power_used;
@@ -418,6 +488,75 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 
 	VectorNormalize(dir);
 
+
+	VectorNormalize(dir);
+
+	// >>> BEGIN: per-enemy melee side effects when they hit the player <<<
+	if (IsMonsterMeleeHit(targ, inflictor, attacker, dflags, mod)) {
+		// We are sure: monster melee vs player. Apply class-specific flavor.
+		const char* ac = (attacker && attacker->classname) ? attacker->classname : "";
+
+
+		if (!Q_stricmp(ac, "monster_gunner")) {
+			// 1) Extra knockback to sell the smash
+			knockback += 75; // tune to taste
+
+
+			// Shred some armor if present
+			gclient_t* cl = targ->client;
+			int armorIndex = ArmorIndex(targ);
+			if (cl && armorIndex) {
+				int shred = 15; // amount to remove; tune to taste
+				int cur = cl->pers.inventory[armorIndex];
+				if (cur > 0) {
+					int removed = (cur < shred) ? cur : shred;
+					cl->pers.inventory[armorIndex] -= removed;
+					// Visual feedback: sparks
+					SpawnDamage(TE_SPARKS, point, normal, removed);
+				}
+			}
+
+			// Optional: small view kick
+			if (targ->client) {
+				targ->client->v_dmg_roll = 10;   // camera roll magnitude
+				targ->client->v_dmg_pitch = 6;    // camera pitch magnitude
+				targ->client->v_dmg_time = 0.3;  // duration
+			}
+		}
+
+		// 2) INFANTRY: Apply bleed-over-time on hit
+		else if (!Q_stricmp(ac, "monster_infantry")) {
+			// 4 seconds of bleed, 4 dmg per 0.5s (≈32 total if uninterrupted)
+			ApplyBleedToClient(targ, /*perTick*/4, /*duration*/4.0f, /*interval*/0.5f);
+
+			// Optional: subtle screen blood effect right now
+			SpawnDamage(TE_BLOOD, point, normal, 4);
+		}
+
+		// 3) THIRD ENEMY: placeholder (e.g., Gladiator/Berserk) — stamina drain + combo reset
+		else if (!Q_stricmp(ac, "monster_gladiator") || !Q_stricmp(ac, "monster_berserk")) {
+			if (targ->client) {
+				// If you have these fields in gclient_t, hook them here:
+				// (Comment out if not present in your build.)
+				// targ->client->comboCount = 0; // break the combo
+				// if (targ->client->stamina > 0) {
+				//     targ->client->stamina -= 20;
+				//     if (targ->client->stamina < 0) targ->client->stamina = 0;
+				// }
+
+				// Stronger camera punch to sell the "stagger"
+				targ->client->v_dmg_roll = 15;
+				targ->client->v_dmg_pitch = 10;
+				targ->client->v_dmg_time = 0.4;
+			}
+
+			// Optional: add a short movement slow by marking a timer here
+			// and scaling usercmd in ClientThink for the duration.
+			// (Happy to wire a tiny slow hook once you pick the third monster.)
+		}
+	}
+
+
 // bonus damage for suprising a monster
 	if (!(dflags & DAMAGE_RADIUS) && (targ->svflags & SVF_MONSTER) && (attacker->client) && (!targ->enemy) && (targ->health > 0))
 		damage *= 2;
@@ -447,8 +586,16 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 		}
 	}
 
+
 	take = damage;
+
+	
+	if (targ && targ->client && targ->client->defenseBoostActive) {
+		take = (int)(take * 0.6f); // damage reduc tweak
+	}
+
 	save = 0;
+
 
 	// check for godmode
 	if ( (targ->flags & FL_GODMODE) && !(dflags & DAMAGE_NO_PROTECTION) )

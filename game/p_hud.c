@@ -21,6 +21,21 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 
 
+extern cvar_t* bm_combo_enabled;
+extern cvar_t* bm_combo_hud;        
+extern cvar_t* bm_combo_rank_hud;   
+
+const char* BM_ComboRankForCount(int c)
+{
+	if (c >= 20) return "SS";
+	if (c >= 15) return "S";
+	if (c >= 10) return "A";
+	if (c >= 5)  return "B";
+	if (c >= 1)  return "C";
+	return "";
+}
+
+
 /*
 ======================================================================
 
@@ -401,6 +416,31 @@ void G_SetStats (edict_t *ent)
 		ent->client->ps.stats[STAT_AMMO] = ent->client->pers.inventory[ent->client->ammo_index];
 	}
 	
+
+	if (bm_combo_enabled && bm_combo_enabled->value > 0.5f)
+	{
+		const int cc = ent->client->comboCount;
+
+		
+		if ((int)BM_CV(bm_combo_hud, 2.0f) == 2 && cc > 0) {
+			char buf[96];
+			Com_sprintf(buf, sizeof(buf),
+				"xv 0 yv 140 string2 \"%d-Hits!\" ", cc);
+			
+		}
+
+		
+		if ((int)BM_CV(bm_combo_rank_hud, 1.0f) == 1 && cc > 0) {
+			const char* rank = BM_ComboRankForCount(cc);
+			if (rank && rank[0]) {
+				char rbuf[96];
+				Com_sprintf(rbuf, sizeof(rbuf),
+					"xv 0 yv 152 string2 \"Rank: %s\" ", rank);
+			
+			}
+		}
+	}
+
 	//
 	// armor
 	//

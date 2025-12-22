@@ -26,6 +26,7 @@ typedef struct
 	void	(*spawn)(edict_t *ent);
 } spawn_t;
 
+extern void BeatMod_ScheduleInit(void);
 
 void SP_item_health (edict_t *self);
 void SP_item_health_small (edict_t *self);
@@ -617,6 +618,7 @@ void SpawnEntities (char *mapname, char *entities, char *spawnpoint)
 	G_FindTeams ();
 
 	PlayerTrail_Init ();
+	//BeatMod_InitPowerupSpawns();
 }
 
 
@@ -645,142 +647,160 @@ void SpawnEntities (char *mapname, char *entities, char *spawnpoint)
 
 #endif
 
-char *single_statusbar = 
-"yb	-24 "
 
-// health
-"xv	0 "
-"hnum "
-"xv	50 "
-"pic 0 "
+		char* single_statusbar =
+		"yb -24 "
 
-// ammo
-"if 2 "
-"	xv	100 "
-"	anum "
-"	xv	150 "
-"	pic 2 "
-"endif "
+		// health
+		"xv 0 "
+		"hnum "
+		"xv 50 "
+		"pic 0 "
 
-// armor
-"if 4 "
-"	xv	200 "
-"	rnum "
-"	xv	250 "
-"	pic 4 "
-"endif "
+		// ammo
+		"if 2 "
+		" xv 100 "
+		" anum "
+		" xv 150 "
+		" pic 2 "
+		"endif "
 
-// selected item
-"if 6 "
-"	xv	296 "
-"	pic 6 "
-"endif "
+		// armor
+		"if 4 "
+		" xv 200 "
+		" rnum "
+		" xv 250 "
+		" pic 4 "
+		"endif "
 
-"yb	-50 "
+		// selected item
+		"if 6 "
+		" xv 296 "
+		" pic 6 "
+		"endif "
 
-// picked up item
-"if 7 "
-"	xv	0 "
-"	pic 7 "
-"	xv	26 "
-"	yb	-42 "
-"	stat_string 8 "
-"	yb	-50 "
-"endif "
+		"yb -50 "
 
-// timer
-"if 9 "
-"	xv	262 "
-"	num	2	10 "
-"	xv	296 "
-"	pic	9 "
-"endif "
+		// picked up item
+		"if 7 "
+		" xv 0 "
+		" pic 7 "
+		" xv 26 "
+		" yb -42 "
+		" stat_string 8 "
+		" yb -50 "
+		"endif "
 
-//  help / weapon icon 
-"if 11 "
-"	xv	148 "
-"	pic	11 "
-"endif "
-;
+		// timer
+		"if 9 "
+		" xv 262 "
+		" num 2 10 "
+		" xv 296 "
+		" pic 9 "
+		"endif "
 
-char *dm_statusbar =
-"yb	-24 "
+		// help / weapon icon
+		"if 11 "
+		" xv 148 "
+		" pic 11 "
+		"endif "
 
-// health
-"xv	0 "
-"hnum "
-"xv	50 "
-"pic 0 "
+		// --- BeatMod: Combo numeric counter (mode 1) ---
+		"if 29 "
+		" xv 8 yv 140 string2 \"COMBO\" "
+		" xv 88 yv 140 num 29 "
+		"endif "
+		;
 
-// ammo
-"if 2 "
-"	xv	100 "
-"	anum "
-"	xv	150 "
-"	pic 2 "
-"endif "
 
-// armor
-"if 4 "
-"	xv	200 "
-"	rnum "
-"	xv	250 "
-"	pic 4 "
-"endif "
 
-// selected item
-"if 6 "
-"	xv	296 "
-"	pic 6 "
-"endif "
 
-"yb	-50 "
+	char* dm_statusbar =
+		"yb -24 "
 
-// picked up item
-"if 7 "
-"	xv	0 "
-"	pic 7 "
-"	xv	26 "
-"	yb	-42 "
-"	stat_string 8 "
-"	yb	-50 "
-"endif "
+		// health
+		"xv 0 "
+		"hnum "
+		"xv 50 "
+		"pic 0 "
 
-// timer
-"if 9 "
-"	xv	246 "
-"	num	2	10 "
-"	xv	296 "
-"	pic	9 "
-"endif "
+		// ammo
+		"if 2 "
+		" xv 100 "
+		" anum "
+		" xv 150 "
+		" pic 2 "
+		"endif "
 
-//  help / weapon icon 
-"if 11 "
-"	xv	148 "
-"	pic	11 "
-"endif "
+		// armor
+		"if 4 "
+		" xv 200 "
+		" rnum "
+		" xv 250 "
+		" pic 4 "
+		"endif "
 
-//  frags
-"xr	-50 "
-"yt 2 "
-"num 3 14 "
+		// selected item
+		"if 6 "
+		" xv 296 "
+		" pic 6 "
+		"endif "
 
-// spectator
-"if 17 "
-  "xv 0 "
-  "yb -58 "
-  "string2 \"SPECTATOR MODE\" "
-"endif "
+		"yb -50 "
 
-// chase camera
-"if 16 "
-  "xv 0 "
-  "yb -68 "
-  "string \"Chasing\" "
-  "xv 64 "
-  "stat_string 16 "
-"endif "
-;
+		// picked up item
+		"if 7 "
+		" xv 0 "
+		" pic 7 "
+		" xv 26 "
+		" yb -42 "
+		" stat_string 8 "
+		" yb -50 "
+		"endif "
+
+		// timer
+		"if 9 "
+		" xv 246 "
+		" num 2 10 "
+		" xv 296 "
+		" pic 9 "
+		"endif "
+
+		// help / weapon icon
+		"if 11 "
+		" xv 148 "
+		" pic 11 "
+		"endif "
+
+		// frags
+		"xr -50 "
+		"yt 2 "
+		"num 3 14 "
+
+		// spectator
+		"if 17 "
+		" xv 0 "
+		" yb -58 "
+		" string2 \"SPECTATOR MODE\" "
+		"endif "
+
+		// chase camera
+		"if 16 "
+		" xv 0 "
+		" yb -68 "
+		" string \"Chasing\" "
+		" xv 64 "
+		" stat_string 16 "
+		"endif "
+
+		// --- BeatMod: Combo numeric counter (mode 1) ---
+		"if 29 "
+		" xv 8 yv 140 string2 \"COMBO\" "
+		" xv 88 yv 140 num 29 "
+		"endif "
+		;
+
+
 
 
 /*QUAKED worldspawn (0 0 0) ?
@@ -980,5 +1000,6 @@ void SP_worldspawn (edict_t *ent)
 
 	// 63 testing
 	gi.configstring(CS_LIGHTS+63, "a");
+	BeatMod_ScheduleInit();
 }
 

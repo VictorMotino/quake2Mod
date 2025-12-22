@@ -22,6 +22,356 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "g_local.h"
 
 
+
+
+
+static qboolean BeatMod_RejectedByTraceSurface(const trace_t* tr) {
+	if (!tr) return false;
+	if (tr->surface && (tr->surface->flags & SURF_SKY)) {
+		return true;
+	}
+	return false;
+}
+
+
+static qboolean BeatMod_SnapToFloor(vec3_t pos) {
+	vec3_t start, end;
+	VectorCopy(pos, start);
+	VectorCopy(pos, end);
+	start[2] += 128.0f;
+	end[2] -= 512.0f;
+
+	trace_t tr = gi.trace(start, NULL, NULL, end, NULL, MASK_SOLID);
+	if (tr.fraction == 1.0f) {
+		return false;
+	}
+	if (BeatMod_RejectedByTraceSurface(&tr)) {
+		return false;
+	}
+
+	VectorCopy(tr.endpos, pos);
+	pos[2] += 8.0f;
+
+	int cont = gi.pointcontents(pos);
+	if (cont & CONTENTS_SOLID) return false;
+
+	
+	if (!beatmod_pu_allow_lava || !beatmod_pu_allow_lava->value) {
+		if (cont & (CONTENTS_LAVA | CONTENTS_SLIME)) return false;
+	}
+	if (!beatmod_pu_allow_water || !beatmod_pu_allow_water->value) {
+		if (cont & CONTENTS_WATER) return false;
+	}
+	return true;
+}
+
+
+static qboolean BeatMod_IsFarFromMarkers(const vec3_t pos, float minDist) {
+	edict_t* e = NULL;
+	while ((e = findradius(e, pos, minDist)) != NULL) {
+		if (!e->inuse) continue;
+		if (e->classname && !Q_stricmp(e->classname, "beatmod_pu_marker"))
+			return false; 
+	}
+	return true;
+}
+
+
+static gitem_t* BeatMod_FindItemByPickupName(const char* name) {
+	for (int i = 0; i < game.num_items; ++i) {
+		gitem_t* it = &itemlist[i];
+		if (it->pickup_name && !Q_stricmp(it->pickup_name, name))
+			return it;
+	}
+	return NULL;
+}
+
+static gitem_t* BeatMod_FindItemByClassname(const char* classname) {
+	for (int i = 0; i < game.num_items; ++i) {
+		gitem_t* it = &itemlist[i];
+		if (it->classname && !Q_stricmp(it->classname, classname))
+			return it;
+	}
+	return NULL;
+}
+
+
+static qboolean BeatMod_ItemIsSafe(const gitem_t* item) {
+	if (!item) return false;
+	if (!item->classname || !item->pickup_name) return false;
+	if (!item->world_model) return false;  
+	return true;
+}
+
+// random powerup selection
+static gitem_t* BeatMod_RandomPowerupItem(void) {
+	float w = random();
+	if (w < 0.25f) return BeatMod_FindItemByPickupName("Damage Boost");
+	else if (w < 0.50f) return BeatMod_FindItemByPickupName("Defense Boost");
+	else if (w < 0.75f) return BeatMod_FindItemByPickupName("Speed Boost");
+	else                return BeatMod_FindItemByPickupName("Stamina Boost");
+}
+
+
+
+static void BeatMod_PlacePowerupAt(const vec3_t posIn) {
+	gitem_t* item = BeatMod_RandomPowerupItem();
+	if (!BeatMod_ItemIsSafe(item)) {
+		gi.dprintf("[BeatMod] Skipping placement: item invalid/missing fields\n");
+		return;
+	}
+
+	// Tunables
+	const int   tries = 10;   
+	const float jitterSmall = 48.0f; 
+	const float upCast = 96.0f;  
+	const float downCast = 512.0f;  
+	const float lift = 24.0f;  
+
+	vec3_t approx_mins = { -16, -16, -16 };
+	vec3_t approx_maxs = { 16,  16,  16 };
+
+	float minDist = (beatmod_pu_min_dist != NULL) ? beatmod_pu_min_dist->value : 192.0f;
+	if (minDist < 0.0f) minDist = 0.0f;
+
+	vec3_t base;
+	VectorCopy(posIn, base);
+
+	for (int attempt = 0; attempt < tries; ++attempt) {
+		vec3_t pos;
+		VectorCopy(base, pos);
+
+		if (attempt > 0) {
+			
+			pos[0] += crandom() * jitterSmall;
+			pos[1] += crandom() * jitterSmall;
+		}
+
+		
+		if (!BeatMod_IsFarFromMarkers(pos, minDist)) {
+			continue;
+		}
+
+		
+		vec3_t start, end;
+		VectorCopy(pos, start);
+		VectorCopy(pos, end);
+		start[2] += upCast;
+		end[2] -= downCast;
+
+		trace_t tr = gi.trace(start, approx_mins, approx_maxs, end, NULL, MASK_SOLID);
+		if (tr.allsolid || tr.startsolid) {
+		
+			continue;
+		}
+		if (BeatMod_RejectedByTraceSurface(&tr)) {
+		
+			continue;
+		}
+
+		
+		vec3_t final;
+		VectorCopy(tr.endpos, final);
+		final[2] += lift;
+
+
+		int cont = gi.pointcontents(final);
+		if (cont & CONTENTS_SOLID) continue;
+		if (!beatmod_pu_allow_lava || !beatmod_pu_allow_lava->value) {
+			if (cont & (CONTENTS_LAVA | CONTENTS_SLIME)) continue;
+		}
+		if (!beatmod_pu_allow_water || !beatmod_pu_allow_water->value) {
+			if (cont & CONTENTS_WATER) continue;
+		}
+
+		
+		edict_t* ent = G_Spawn();
+		ent->classname = item->classname;
+		VectorCopy(final, ent->s.origin);
+		SpawnItem(ent, item);  
+
+
+		gi.dprintf("[BeatMod] Placed '%s' at (%.0f %.0f %.0f)\n",
+			item->pickup_name ? item->pickup_name : item->classname,
+			ent->s.origin[0], ent->s.origin[1], ent->s.origin[0], ent->s.origin[1], ent->s.origin[2]);
+		return;
+	}
+
+	gi.dprintf("[BeatMod] Unable to place item near (%.0f %.0f %.0f) after %d tries\n",
+		posIn[0], posIn[1], posIn[2], tries);
+}
+
+static qboolean BeatMod_ItemPresentNear(const vec3_t pos, float radius) {
+	edict_t* e = NULL;
+	while ((e = findradius(e, pos, radius)) != NULL) {
+		if (!e->inuse) continue;
+		if (e->item && (e->solid == SOLID_TRIGGER))
+			return true;
+	}
+	return false;
+}
+
+static void BeatMod_PUMarkerThink(edict_t* self) {
+	if (!beatmod_pu_enabled || !beatmod_pu_enabled->value) {
+		self->nextthink = level.time + 2.0f;
+		return;
+	}
+	const float radius = 64.0f;
+	if (!BeatMod_ItemPresentNear(self->s.origin, radius)) {
+		BeatMod_PlacePowerupAt(self->s.origin);
+	}
+	float delay = beatmod_pu_respawn ? beatmod_pu_respawn->value : 20.0f;
+	if (delay < 5.0f) delay = 5.0f;
+	self->nextthink = level.time + delay;
+}
+
+static void BeatMod_MakeMarkerAt(const vec3_t pos) {
+	edict_t* m = G_Spawn();
+	m->classname = "beatmod_pu_marker";
+	VectorCopy(pos, m->s.origin);
+	m->think = BeatMod_PUMarkerThink;
+	m->nextthink = level.time + 1.0f;
+	m->movetype = MOVETYPE_NONE;
+	m->solid = SOLID_NOT;
+	m->svflags |= SVF_NOCLIENT;
+}
+
+static void BeatMod_JitterSpot(const vec3_t in, vec3_t out, float scatter) {
+	VectorCopy(in, out);
+	if (scatter <= 0.0f) return;
+	out[0] += (crandom()) * scatter;
+	out[1] += (crandom()) * scatter;
+
+	vec3_t start, end;
+	VectorCopy(out, start);
+	VectorCopy(out, end);
+	start[2] += 128.0f;
+	end[2] -= 256.0f;
+
+	trace_t tr = gi.trace(start, NULL, NULL, end, NULL, MASK_SOLID);
+	if (tr.fraction < 1.0f && !BeatMod_RejectedByTraceSurface(&tr)) {
+		VectorCopy(tr.endpos, out);
+		out[2] += 8.0f;
+	}
+}
+
+typedef struct {
+	edict_t* refs[256];
+	int      count;
+} bm_anchors_t;
+
+static void BeatMod_CollectAnchors(bm_anchors_t* out) {
+	out->count = 0;
+	const char* mode = (beatmod_pu_anchor && beatmod_pu_anchor->string) ? beatmod_pu_anchor->string : "mixed";
+	edict_t* e = NULL;
+
+#define BM_ADD_ANCHOR(ent) \
+        do { if (out->count < (int)(sizeof(out->refs)/sizeof(out->refs[0]))) out->refs[out->count++] = (ent); } while(0)
+
+	if (!Q_stricmp(mode, "start") || !Q_stricmp(mode, "mixed")) {
+		e = NULL;
+		while ((e = G_Find(e, FOFS(classname), "info_player_start")) != NULL) BM_ADD_ANCHOR(e);
+	}
+	if (!Q_stricmp(mode, "path") || !Q_stricmp(mode, "mixed")) {
+		e = NULL;
+		while ((e = G_Find(e, FOFS(classname), "path_corner")) != NULL) BM_ADD_ANCHOR(e);
+	}
+	if (!Q_stricmp(mode, "tele") || !Q_stricmp(mode, "mixed")) {
+		e = NULL;
+		while ((e = G_Find(e, FOFS(classname), "misc_teleporter_dest")) != NULL) BM_ADD_ANCHOR(e);
+	}
+	if (!Q_stricmp(mode, "spot") || !Q_stricmp(mode, "mixed")) {
+		e = NULL;
+		while ((e = G_Find(e, FOFS(classname), "target_spot")) != NULL) BM_ADD_ANCHOR(e);
+	}
+
+	e = NULL;
+	while ((e = G_Find(e, FOFS(classname), "info_player_deathmatch")) != NULL) BM_ADD_ANCHOR(e);
+
+	
+	for (int i = out->count - 1; i > 0; --i) {
+		int j = (int)(random() * (i + 1));
+		edict_t* tmp = out->refs[i]; out->refs[i] = out->refs[j]; out->refs[j] = tmp;
+	}
+}
+
+
+static void BeatMod_PostSpawnThink(edict_t* self) {
+	if (game.num_items <= 0) {
+		gi.dprintf("[BeatMod] Deferring init: items not yet registered (num=%d)\n", game.num_items);
+		self->nextthink = level.time + 0.5f;
+		return;
+	}
+
+	gi.dprintf("[BeatMod] Init begin (time=%.2f, num_items=%d)\n", level.time, game.num_items);
+	BeatMod_InitPowerupSpawns();
+
+	G_FreeEdict(self);
+}
+
+
+void BeatMod_ScheduleInit(void) {
+	edict_t* e = G_Spawn();
+	e->classname = "beatmod_init_delay";
+	e->think = BeatMod_PostSpawnThink;
+	e->nextthink = level.time + 0.2f;
+	e->svflags |= SVF_NOCLIENT;
+}
+
+
+void BeatMod_InitPowerupSpawns(void) {
+	if (!beatmod_pu_enabled || !beatmod_pu_enabled->value) {
+		gi.dprintf("[BeatMod] Disabled by cvar\n");
+		return;
+	}
+	if (game.num_items <= 0) {
+		gi.dprintf("[BeatMod] Aborting init: items not registered yet\n");
+		return;
+	}
+
+	int max_markers = beatmod_pu_count ? (int)beatmod_pu_count->value : 8;
+	if (max_markers <= 0) {
+		gi.dprintf("[BeatMod] No markers requested\n");
+		return;
+	}
+
+	float scatter = beatmod_pu_scatter ? beatmod_pu_scatter->value : 128.0f;
+
+	bm_anchors_t anchors;
+	BeatMod_CollectAnchors(&anchors);
+
+	if (anchors.count == 0) {
+		vec3_t origin = { 0, 0, 64 };
+		int placed = 0;
+		for (int i = 0; i < max_markers; ++i) {
+			vec3_t pos;
+			BeatMod_JitterSpot(origin, pos, scatter);
+			if (BeatMod_SnapToFloor(pos)) {
+				BeatMod_MakeMarkerAt(pos);
+				placed++;
+			}
+		}
+		gi.dprintf("BeatMod: placed %d fallback powerup markers\n", placed);
+		return;
+	}
+
+	int placed = 0;
+	float minDist = (beatmod_pu_min_dist != NULL) ? beatmod_pu_min_dist->value : 192.0f;
+
+	for (int i = 0; i < anchors.count && placed < max_markers; ++i) {
+		vec3_t pos;
+		BeatMod_JitterSpot(anchors.refs[i]->s.origin, pos, scatter);
+		if (!BeatMod_SnapToFloor(pos)) continue;
+		if (!BeatMod_IsFarFromMarkers(pos, minDist)) continue;
+
+		BeatMod_MakeMarkerAt(pos);
+		placed++;
+	}
+
+	gi.dprintf("BeatMod: placed %d powerup markers (anchors=%d, scatter=%.1f)\n",
+		placed, anchors.count, scatter);
+}
+
 /*QUAKED func_group (0 0 0) ?
 Used to group brushes together just for editor convenience.
 */

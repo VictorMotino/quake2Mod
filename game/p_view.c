@@ -22,6 +22,65 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "m_player.h"
 
 
+extern void ProcessBleed(edict_t* ent);
+
+static void BM_SendComboLayout(edict_t* ent, int cc) {
+	char buf[256]; buf[0] = '\0';
+	Com_sprintf(buf, sizeof(buf), "xv 8 yv 140 string2 \"%d-Hits!\" ", cc);
+
+	if ((int)BM_CV(bm_combo_rank_hud, 1.0f) == 1 && cc > 0) {
+		const char* rank = BM_ComboRankForCount(cc);
+		if (rank && rank[0]) {
+			char rbuf[128];
+			Com_sprintf(rbuf, sizeof(rbuf), "xv 8 yv 152 string2 \"Rank: %s\" ", rank);
+			strncat(buf, rbuf, sizeof(buf) - strlen(buf) - 1);
+		}
+	}
+
+	gi.WriteByte(svc_layout);
+	gi.WriteString(buf);
+}
+
+
+
+void BeatMod_ComboThink(edict_t* ent) {
+	if (!ent || !ent->client) return;
+	if (!(bm_combo_enabled && bm_combo_enabled->value > 0.5f)) return;
+
+	const float now = level.time;
+	const float resetDelay = BM_CV(bm_combo_resetdelay, 1.2f);
+
+	if (ent->client->comboCount > 0) {
+		if (now > ent->client->comboExpireTime &&
+			now > (ent->client->lastComboHitTime + resetDelay)) {
+			ent->client->comboCount = 0;
+		}
+	}
+
+	const int cc = ent->client->comboCount;
+	const int hudMode = (int)BM_CV(bm_combo_hud, 2.0f);
+
+
+	if (hudMode == 1) {
+		ent->client->ps.stats[STAT_COMBO] = cc;
+	}
+	else {
+		ent->client->ps.stats[STAT_COMBO] = 0;
+	}
+
+	if (hudMode == 2 && cc > 0) {
+		const float period = 0.10f;
+		if (now >= ent->client->nextHudUpdateTime) {
+			BM_SendComboLayout(ent, cc);
+			gi.unicast(ent, false);  
+			ent->client->nextHudUpdateTime = now + period;
+		}
+	}
+}
+
+
+
+
 
 static	edict_t		*current_player;
 static	gclient_t	*current_client;
@@ -570,6 +629,153 @@ void P_FallingDamage (edict_t *ent)
 }
 
 
+static void BeatMod_UpdateHUD(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+	gclient_t* cl = ent->client;
+
+	const float now = level.time;
+
+	
+	qboolean comboActive = (cl->comboCount > 0) && (now <= cl->comboExpireTime);
+
+	
+	
+	if (!comboActive && (cl->showscores || cl->showinventory || cl->showhelp)) {
+		return;
+	}
+
+	
+	if (comboActive || (now <= cl->hudHoldUntil)) {
+		cl->hudMode = HUD_COMBO;
+	}
+	else {
+		cl->hudMode = HUD_STAMINA;
+		cl->hudHoldUntil = 0.0f; 
+	}
+
+	
+	if (cl->hudMode == HUD_COMBO) {
+		if (cl->lastComboShown != cl->comboCount) {
+			cl->lastComboShown = cl->comboCount;
+		}
+
+		char layout[256];
+		float remain = cl->comboExpireTime > now ? (cl->comboExpireTime - now) : 0.0f;
+		Com_sprintf(layout, sizeof(layout),
+			"xv 2 yv 2 string \"COMBO: x%d\" "
+			"yv 18 string \"Time Left: %.1fs\"",
+			cl->comboCount, remain);
+
+		gi.WriteByte(svc_layout);
+		gi.WriteString(layout);
+	}
+	else {
+		BeatMod_UpdateHUD_Stacks(ent);
+	}
+}
+
+
+
+static int BM_TextWidthPx(const char* s) {
+	int n = 0; while (s && s[n]) n++; return n * 8;
+}
+
+static void BM_BuildFlatBar(char* out, size_t outSize, int segments, int filled) {
+	if (!out || outSize == 0) return;
+	int n = segments;
+	if (n < 1) n = 1;
+	if (n > (int)outSize - 1) n = (int)outSize - 1;
+	for (int i = 0; i < n; ++i) {
+		out[i] = (i < filled) ? '=' : '·'; 
+	}
+	out[n] = '\0';
+}
+
+
+
+
+
+static void BM_BuildStackBar(char* out, size_t outSize, int segments, int filled) {
+	if (!out || outSize == 0) return;
+	int n = segments;
+	if (n < 1) n = 1;
+	if (n > (int)outSize - 1) n = (int)outSize - 1;
+
+	for (int i = 0; i < n; ++i) {
+		out[i] = (i < filled) ? '|' : '.';
+	}
+	out[n] = '\0';
+}
+
+
+
+void BeatMod_UpdateHUD_Stacks(edict_t* ent)
+{
+	if (!ent || !ent->client) return;
+	gclient_t* cl = ent->client;
+
+	const int segments = (cl->staminaMaxStacks > 0) ? cl->staminaMaxStacks : 10;
+	int filled = cl->staminaStacks;
+	if (filled < 0) filled = 0;
+	if (filled > segments) filled = segments;
+
+
+	char bar[64] = { 0 };
+	BM_BuildFlatBar(bar, sizeof(bar), segments, filled);
+
+	
+	char lineTitle[32];
+	char lineBar[80];
+	char lineInfo[64];
+
+	Com_sprintf(lineTitle, sizeof(lineTitle), "STAMINA");
+	Com_sprintf(lineBar, sizeof(lineBar), "[%s]", bar);
+
+	int pct = (cl->staminaMaxStacks > 0)
+		? (int)((filled * 100.0f) / (float)cl->staminaMaxStacks + 0.5f)
+		: 0;
+	if (pct < 0) pct = 0; if (pct > 100) pct = 100;
+
+	
+	Com_sprintf(lineInfo, sizeof(lineInfo), "%3d%%  LCK:%s",
+		pct, cl->staminaLockedOut ? "ON" : "OFF");
+
+
+	const int screenW = 320;
+	const int rightMarginX = 8; 
+	const int topMarginY = 6;  
+
+	const int pxTitle = BM_TextWidthPx(lineTitle);
+	const int pxBar = BM_TextWidthPx(lineBar);
+	const int pxInfo = BM_TextWidthPx(lineInfo);
+
+	const int xvTitle = screenW - rightMarginX - pxTitle;
+	const int xvBar = screenW - rightMarginX - pxBar;
+	const int xvInfo = screenW - rightMarginX - pxInfo;
+
+	const int yTitle = topMarginY;
+	const int yBar = yTitle + 12;
+	const int yInfo = yBar + 10;
+
+
+	char layout[512];
+	Com_sprintf(layout, sizeof(layout),
+		"xv %d yv %d string \"%s\" "
+		"xv %d yv %d string \"%s\" "
+		"xv %d yv %d string \"%s\" ",
+		xvTitle, yTitle, lineTitle,
+		xvBar, yBar, lineBar,
+		xvInfo, yInfo, lineInfo
+	);
+
+	gi.WriteByte(svc_layout);
+	gi.WriteString(layout);
+}
+
+
+
+
 
 /*
 =============
@@ -963,6 +1169,7 @@ void ClientEndServerFrame (edict_t *ent)
 	current_player = ent;
 	current_client = ent->client;
 
+	ProcessBleed(ent);
 	//
 	// If the origin or velocity have changed since ClientThink(),
 	// update the pmove values.  This will happen when the client
@@ -990,6 +1197,7 @@ void ClientEndServerFrame (edict_t *ent)
 		return;
 	}
 
+	BeatMod_ComboThink(ent);
 	AngleVectors (ent->client->v_angle, forward, right, up);
 
 	// burn from lava, etc
@@ -1077,11 +1285,21 @@ void ClientEndServerFrame (edict_t *ent)
 	VectorClear (ent->client->kick_origin);
 	VectorClear (ent->client->kick_angles);
 
+
 	// if the scoreboard is up, update it
-	if (ent->client->showscores && !(level.framenum & 31) )
+	if (ent->client->showscores && !(level.framenum & 31))
 	{
-		DeathmatchScoreboardMessage (ent, ent->enemy);
-		gi.unicast (ent, false);
+		DeathmatchScoreboardMessage(ent, ent->enemy);
+		gi.unicast(ent, false);
+	}
+
+	{
+		const float now = level.time;
+		const float period = 0.10f; 
+		if (now >= ent->client->nextHudUpdateTime) {
+			BeatMod_UpdateHUD_Stacks(ent);
+			gi.unicast(ent, false); 
+			ent->client->nextHudUpdateTime = now + period;
+		}
 	}
 }
-

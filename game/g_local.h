@@ -31,14 +31,63 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define	GAMEVERSION	"baseq2"
 
 // protocol bytes that can be directly added to messages
-#define	svc_muzzleflash		1
-#define	svc_muzzleflash2	2
-#define	svc_temp_entity		3
-#define	svc_layout			4
-#define	svc_inventory		5
-#define	svc_stufftext		11
 
-//==================================================================
+#define svc_muzzleflash     1
+#define svc_muzzleflash2    2
+#define svc_temp_entity     3
+#define svc_layout          4
+#define svc_inventory       5
+#define HUD_STAMINA 0
+#define HUD_COMBO   1
+#define svc_stufftext       11
+#ifndef MOD_MELEE
+#define MOD_MELEE 99
+#endif
+#ifndef BUTTON_JAB
+#define BUTTON_JAB   (1 << 16)
+#endif
+#ifndef BUTTON_HEAVY
+#define BUTTON_HEAVY (1 << 17)
+#endif
+#ifndef DAMAGE_NO_ARMOR
+#define DAMAGE_NO_ARMOR      0x00000020
+#endif
+#ifndef DAMAGE_NO_PROTECTION
+#define DAMAGE_NO_PROTECTION 0x00000040
+#endif
+#ifndef BUTTON_KICK
+#define BUTTON_KICK    (1 << 18)
+#endif
+#ifndef MOD_SLAM
+#define MOD_SLAM 100
+#endif
+#ifndef STAT_COMBO
+#define STAT_COMBO 29
+#endif
+#ifndef BM_CV
+#define BM_CV(cv, def) ((cv) ? (cv)->value : (def))
+#endif
+
+
+extern cvar_t* bm_combo_enabled;
+extern cvar_t* bm_combo_window;
+extern cvar_t* bm_combo_resetdelay;
+extern cvar_t* bm_combo_hud;        
+extern cvar_t* bm_combo_rank_hud;   
+extern cvar_t* bm_combo_cp1;           
+extern cvar_t* bm_combo_cp2;          
+extern cvar_t* bm_combo_cp3;            
+extern cvar_t* bm_combo_stamina_reward; 
+extern cvar_t* bm_combo_stack_reward;   
+extern cvar_t* bm_hud_hold_secs; 
+
+void BeatMod_ComboInitClient(gclient_t* cl);
+void BeatMod_ComboClear(gclient_t* cl);
+void BeatMod_ComboThink(edict_t* ent);
+
+
+
+
 
 // view pitching times
 #define DAMAGE_TIME		0.5
@@ -80,6 +129,29 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define MELEE_DISTANCE	80
 
 #define BODY_QUEUE_SIZE		8
+
+
+
+#ifndef STAT_COMBO
+#define STAT_COMBO 29   
+#endif
+
+// attacks
+typedef enum {
+	BM_ATTACK_NONE = 0,
+	BM_ATTACK_JAB = 1,
+	BM_ATTACK_HEAVY = 2,
+	BM_ATTACK_KICK = 3,
+	BM_ATTACK_SLAM = 4
+} bmAttack_t;
+
+
+
+// attack chain buffer  
+#ifndef BM_PATTERN_LEN
+#define BM_PATTERN_LEN 3
+#endif
+
 
 typedef enum
 {
@@ -512,7 +584,7 @@ extern	edict_t			*g_edicts;
 
 #define random()	((rand () & 0x7fff) / ((float)0x7fff))
 #define crandom()	(2.0 * (random() - 0.5))
-
+void BeatMod_ScheduleInit(void);
 extern	cvar_t	*maxentities;
 extern	cvar_t	*deathmatch;
 extern	cvar_t	*coop;
@@ -549,6 +621,36 @@ extern	cvar_t	*flood_persecond;
 extern	cvar_t	*flood_waitdelay;
 
 extern	cvar_t	*sv_maplist;
+extern cvar_t* beatmod_pu_enabled;
+extern cvar_t* beatmod_pu_count;
+extern cvar_t* beatmod_pu_respawn;
+extern cvar_t* beatmod_pu_scatter;
+void BeatMod_InitPowerupSpawns(void);
+extern cvar_t* beatmod_pu_anchor;
+extern cvar_t* beatmod_pu_min_dist;
+extern cvar_t* beatmod_pu_allow_water;
+extern cvar_t* beatmod_pu_allow_lava;
+void BeatMod_ScheduleInit(void);
+void BeatMod_InitPowerupSpawns(void);
+extern cvar_t* bm_combo_enabled;       
+extern cvar_t* bm_combo_allow_sp;     
+extern cvar_t* bm_combo_allow_dm;      
+
+extern cvar_t* bm_combo_window;        
+extern cvar_t* bm_combo_resetdelay;    
+extern cvar_t* bm_combo_lockout;       
+
+extern cvar_t* bm_combo_base;          
+extern cvar_t* bm_combo_step;          
+extern cvar_t* bm_combo_maxcount;      
+extern cvar_t* bm_combo_pow;          
+
+extern cvar_t* bm_combo_fin_knockback; 
+extern cvar_t* bm_combo_patterns;   
+
+extern cvar_t* bm_combo_hud;  
+extern cvar_t* bm_combo_variety;
+
 
 #define world	(&g_edicts[0])
 
@@ -754,6 +856,11 @@ void InitClientPersistant (gclient_t *client);
 void InitClientResp (gclient_t *client);
 void InitBodyQue (void);
 void ClientBeginServerFrame (edict_t *ent);
+void BeatMod_DoMelee(edict_t* ent);
+void BeatMod_ApplyComboHit(edict_t* attacker, edict_t* targ, bmAttack_t attackType);
+qboolean BeatMod_CanAttack(edict_t* ent, int cost);
+void BeatMod_ConsumeStamina(edict_t* ent, int cost); 
+
 
 //
 // g_player.c
@@ -771,6 +878,8 @@ qboolean SV_FilterPacket (char *from);
 // p_view.c
 //
 void ClientEndServerFrame (edict_t *ent);
+void BeatMod_UpdateHUD_Stacks(edict_t* ent); 
+const char* BM_ComboRankForCount(int c);
 
 //
 // p_hud.c
@@ -943,6 +1052,62 @@ struct gclient_s
 	float		invincible_framenum;
 	float		breather_framenum;
 	float		enviro_framenum;
+
+	//Here's where I'll throw in the powerup things for the BeatEmUp pick up buffs.
+	qboolean    damageBoostActive;
+	float       damageBoostTime;
+
+	qboolean    staminaBoostActive;
+	float       staminaBoostTime;
+
+	qboolean    speedBoostActive;
+	float       speedBoostTime;
+
+	qboolean    defenseBoostActive;
+	float       defenseBoostTime;
+
+	qboolean    comboBoostActive;
+	float       comboBoostTime;
+	//stamina stuff 
+	int   stamina;        
+	int   maxStamina;     
+	int   staminaCostBlaster; 
+	float staminaRegenPerSec; 
+	int   staminaStacks;        
+	int   staminaMaxStacks;         
+	float stackRegenIntervalSec;  
+	float stackRegenAccumSec;       
+	qboolean staminaLockedOut;
+	int lastStaminaStacksShown;
+	float nextHudUpdateTime; //
+	//combo stuff
+	int   comboCount;         
+	float comboExpireTime;    
+	float comboWindowSec;   
+	float lastComboHitTime;
+	//punch punch punch
+	int   meleeDamage;        
+	int   meleeKnockback;    
+	float meleeRange;         
+	int   staminaCostMelee;
+	float nextMeleeTime;
+	float nextJabTime;
+	float nextHeavyTime;
+	float damageBoostMult;
+	float nextKickTime;
+	float nextSlamTime;
+	bmAttack_t lastComboAttack;
+	int   hudMode;    
+	float hudHoldUntil;   
+	int   lastComboShown; 
+
+
+
+
+	float  status_bleed_until;       
+	float  status_bleed_next_tick;   
+	int    status_bleed_dmg;         
+
 
 	qboolean	grenade_blew_up;
 	float		grenade_time;
